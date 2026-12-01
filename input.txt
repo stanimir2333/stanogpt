@@ -1,0 +1,2190 @@
+YOU ARE STANOLM V1
+YOU ARE STANOLM V1
+YOU ARE STANOLM V1YOU ARE STANOLM V1
+YOU ARE STANOLM V1
+YOU ARE STANOLM V1
+The computer is a machine.
+It can process information.
+Python is a programming language.
+A neural network learns patterns.
+A transformer predicts the next token.
+A programming language is a type of written language that tells computers what to do. Languages are often of two types, compiled or interpreted. Examples of compiled languages are: C, C++, Rust, Swift, and V (Vlang). Examples of interpreted languages are: AutoHotkey, C#, Java, JavaScript, Python, and Ruby. Programming languages are used to write computer programs and computer software. A programming language is like a set of commands that tell the computer how to do things.
+
+Usually, the programming language uses real words for some commands (e.g., "if… then… else…", "and", "or"), so that the language is easier for a human to understand. Like any normal language, many programming languages use punctuation. To make a program, a programmer writes commands in their chosen programming language and saves the commands to a text file. This text file is called source code. Some programming languages, such as Python and JavaScript, can be read by the computer right away. If not, the source code has to be compiled, which means that the computer translates the source code into another language (such as assembly language or machine language) that a computer can read, but which is much harder for a person to read.
+
+Computer programs must be written very carefully. If a programmer makes mistakes, then the program might then stop working, which is called "crashing". When a program has a problem because of how the code was written, this is called a "bug". A very small mistake can cause very serious bugs.
+Types of programming languages
+
+There are many types of programming languages. Most programming languages do not follow one type alone, so it is difficult to assign a type for each language. The examples of each type are given in each section below because they are the best, well-known examples of that type.
+High-level vs. low-level
+
+High-level programming languages require less knowledge about the hardware compared to low-level programming languages. This is because high-level programming languages abstract away the hardware the program is running on. Many high-level languages require an interpreter to run the source code on the hardware in real time. On the other hand, low-level languages usually convert the whole source code to machine code before running, because the source code is so close to the hardware that it is easy to do so.
+Declarative vs. Imperative programming
+
+Declarative programming languages describe a "problem" but they usually do not say how the problem should be solved. The problem description uses logic, and "solving" the problem often looks like automatically proving a system of logical axioms. Examples for such programming languages are Prolog, XSLT, LISP and SQL.
+
+Imperative programming languages describe a system of state changes. At the start, the program is in a certain state, and the computer is given steps to follow, in order to perform an action. Following the steps causes the program to "change state".
+
+In general, declarative programming languages are safer and shorter. Imperative programming languages are more common, because they are easier to use.
+Functional vs. Procedural
+
+Functional programming[10][11] looks at programming like a function in mathematics. The program receives input, together with some information, and uses this information to create output. It will not have a state in between, and it will also not change things that are not related to the computation.
+
+Procedural programs specify or describe sets of steps or state changes.
+Stack-based
+
+Stack-based languages look at some of the program's memory like a stack of cards. There are very few things that can be done with a stack. A data item can be put on the top of the stack. This operation is generally called "push". A data item can be removed from the top of the stack. This is called a "pop". You can look at the item at the top of the stack without removing it. This is called a "peek".
+
+If a program is written as "push 5; push 3; add; pop;" it will put 5 on the top of the stack, put 3 on top of the 5, add the top two values (3 + 5 = 8), replace the 3 and 5 with the 8, and print the top (8). Examples for programming languages that are stack-based are the languages Postscript[12] and Forth.[13]
+Object-oriented
+Main article: Object-oriented programming
+
+Object-oriented programming languages place data and functions that change data into a single unit. This unit is called an "object". Objects can interact with each other and change another object's data. This is usually called encapsulation or information hiding.[17] Most modern programming languages are object-oriented, or at least allow this style of programming. Examples of this are Java, Python, Ruby, C++, C# and other C languages.
+Flow-oriented
+
+Flow-oriented programming sees programming as connecting different components. These components send messages back and forth. A single component can be part of different "programs", without the need to be changed internally.
+
+Example of Python
+
+Here is a program that does the same thing as the program above, but in Python:
+
+ try:
+     age = int(raw_input("How old are you? "))
+ except ValueError:
+     print ("That's not a number!")
+ else:
+     if age < 0:
+         print ("You cannot be less than zero years old!")
+     elif age > 100:
+         print ("That's old!")
+     else:
+         print("You're %s years old." % age)
+
+Example of C#
+
+The same thing as the program above, but in C#:
+
+using System;
+
+public class Hello
+{
+    public static void Main()
+    {
+        Console.WriteLine("What is your age?");
+        int age;
+        if (!int.TryParse(Console.ReadLine(), out age))
+            Console.WriteLine("That's not a number!");
+        else if (age < 0)
+            Console.WriteLine("You cannot be less than zero years old!");
+        else if (age > 100)
+            Console.WriteLine("That's old!");
+        else
+            Console.WriteLine("You're {0} years old.", age);
+    }
+}
+
+Example of Haskell
+
+The same thing again, but in Haskell:
+
+import Text.Read
+main = do
+  putStrLn "What is your age?"
+  input <- fmap readMaybe getLine
+  putStrLn $ case input of                   
+    Just age | age < 0 ->   "You cannot be less than zero years old!"
+             | age > 100 -> "That's old!"
+             | otherwise -> "You're " ++ show age ++ " years old."
+    Nothing -> "That's not a number!"
+
+
+A compiler is a computer program that translates computer code written in one programming language into another programming language. The first language is called the source language, and the code is called source code. The second language is called the target and can usually be understood by computers. In that case, the instructions become machine code.
+
+If a compiler can convert the same instruction text into machine code for different computers (like smartphones or video game machines), it is a 'cross-compiler'. If the compiler can make instruction text that is easier for people to read, it is a 'de-compiler'. People who write these instructions are called programmers. Some even made programs that can translate the instructions that describe how a compiler should work, into a compiler. That kind of program is called a 'compiler-compiler'.
+
+A compiler usually has three steps. It reads the text and makes notes about how the instructions go together. If the instructions don't make sense, it will try to tell the programmer. Then it will use what it knows about the target language to make the instructions fit better. It then writes down the instructions in the target language. If the source instructions are on different pages, it may have to compile several before it can write everything down.
+Compiling the language
+
+A compiler has six parts :
+
+The first piece, a lexical analyzer, reads a page of instruction text and splits it into words and sentences. It also marks the type for each word. For example, a word may be number, a variable, a verb, a math sign, or an adjective. The output of a lexical analyzer is a list of tokens.
+
+int x = 5 + y;
+
+(type, int) (unknown word, x) (math sign, =) (number, 5) (math sign, +) (word already seen, y)
+
+A parser reads in the output of the lexical analyzer, and verifies the syntax of the language. If the input program is syntactically incorrect or has a type error, it generates errors and warnings. This is called semantic analysis. For example, the parser might complain about the example above, if it had not already seen y with its type adjective. The parser uses all the information to make a structure typically called an Abstract Syntax Tree (AST).
+
+`( sentence 
+  ( write value to unknown
+    `( unknown
+      `( type, int ),
+      `( name, x ) ,
+      `( value
+        (add
+    	  `( number, 5 ),
+          `( seen
+            `( type, int ),
+              `( name, y ),
+              `( value, 0 )
+) ) ) ) ) )
+
+The next piece, an optimizer, rearranges the tree structure so the target language is optimized. 'Optimized' includes using fewer instructions to perform the same work. This could be important if the final program needs to check a lot of data. (Like seeing how many people, in the whole country, are fifty years old and buy medicine.) An 'optimized' result might also mean breaking long instructions into smaller ones. Unused and inaccessible code will be removed at this step.
+
+A programmer usually tries to write instructions in small, related groups. That way, they can keep track of fewer changes in the program. But, that means the code may go on several pages. When a compiler sees that the target program uses several pages to explain the whole recipe, it may use a linker. The linker will put instructions that say where to find the code that's next. Finally, the compiler writes down the instructions in the target language.
+
+# instruction, spot, spot, target
+ADD 0, 5, spot_1
+LOAD location_y, , spot_2
+ADD spot_1, spot_2, spot_3
+SAVE spot_3, , location_x
+
+Programmers who write compiler code try to make it as perfect as possible. If the programmer writes incorrect code, the compiler informs of them an error, but if the compiler code itself contains errors, it may be hard to tell where exactly the problem lies.
+Variants
+
+At the end of each compilation step the partial finished product could be stored and then only processed later on. A language like Java uses this successfully, where they lack the final translation step to instructions the processor understands. They only do the final translation step once the Java program is running on a computer. This is either called "interpreting" or "JIT"ting, depending on the technique used.
+Example
+
+For example, the source code might contain an equation, such as "x = 5*10 + 6 + 1". The lexical analyzer would separate each number and symbol (such as "*" or "+") into separate tokens. The parser would note the pattern of tokens, as being an equation. The intermediate-code generator would write a form of coding which defines a storage variable named "x" and assigns the numerical product of 5*10 plus 6 and 1. The optimizer would simplify the calculation, of 5*10+6+1, as being just 57. Hence, the target machine-code generator would set a variable named "x" and put the value 57 into that storage place in the computer's memory, using the instructions of whichever computer chip is being used.
+
+Computer programming is the process of telling a computer to do certain things by giving it instructions. These instructions are called programs. A person who writes instructions is a computer programmer. The instructions come from different programming languages, that can be written differently, like: C, Pascal, Lisp, OCaml, or Python. Sometimes, programmers use special software, such as integrated development environments (IDEs), which have many special parts, including a text editor, to help them to type and edit programs.[source?]
+
+Computers can understand instructions, if those instructions are written in machine code, meaning long patterns of ones and zeroes. Writing a whole program in machine code would take a long time, so instructions are written in special programming languages that are easier for people to understand. The computer converts that into "computer form" instructions (in other words, machine code) so the computer can follow them. The instructions can also be written in an assembly language, which is almost the same as machine code but a little easier to understand.[source?]
+
+Converting a program from its original programming language to machine code is called "compiling" the program. Not all languages need to be compiled. Some languages, called interpreted languages, use interpreters instead. An interpreter is a program specially written to read a programming language and execute its instructions right away. For example, Python and JavaScript use interpreters.[source?]
+Programming Concepts
+Variables
+
+A variable is what programmers call a little piece of data, like a number or someone's username. Programming languages usually have a few different built-in types of variables.
+Conditionals
+
+Conditionals are parts of the program that work if something the program can check to see whether it is true. If that part is not true, then the program won't make it happen. A conditional is often done with an "If Statement".
+
+Here is an example of an if statement in the Perl programming language. What it does is it checks to see if the name variable is Bill. If the name variable is Bill, then it will print out the words "Hi Bill!".
+
+#!/usr/local/bin/perl
+$name = "Bill";
+
+if ($name eq "Bill") {
+    print "Hi Bill!";
+}
+
+Sometimes, a programmer might want to have the if statement do something else if the first part of it is not true. This is known as an else block. Here is an example of an else block in the Perl programming language.
+
+#!/usr/local/bin/perl
+$name = "Ted";
+
+if ($name eq "Bill") {
+    print "Hi Bill!";
+}
+else {
+    print "Hi person who is not Bill!";
+}
+
+And sometimes, the programmer might want to have multiple things for the if statement to do. For example, they may have the if block run if something is true, but will have parts of the if statement known as else if blocks that will run if the first part doesn't work, but if it works somewhere else. In the Perl programming language, else if is spelled like this, "elsif." Other languages might have it spelled like "else if" however. But for Perl, it is spelled like "elsif." Else If blocks will only run if their condition is true, just like the first if block. An if statement can have as many else if statements as the programmer needs. If the if block, and none of the else if blocks are true, then the plain "else" statement will be used by the program.
+
+#!/usr/local/bin/perl
+$name = "Ted";
+
+if ($name eq "Bill") {
+    print "Hi Bill!";
+}
+elsif ($name eq "Ted") {
+    print "Hi Ted!";
+}
+elsif ($name eq "Alex"){
+    print "Hi Alex!";
+}
+else {
+    print "Hi other person!";
+}
+
+Loops
+
+In programming, loops are used to run some code repeatedly. The simplest kind of loop is a so-called while-loop, which repeats until its condition is not true anymore. Here is an example in from the C programming language.
+
+while (condition) {
+    printf("Hi! ");
+    condition = checkSomething();
+}
+
+A while loop always checks first if a condition is fulfilled before the code in it is ever run. There also exists something similar, called a do-while-loop, which is guaranteed to run its code at least once and only checks its condition after the code in it has run to decide if it should run again:
+
+do {
+    printf("Hi! ");
+    condition = checkSomething();
+} while (condition)
+
+A more versatile kind of loop is the for-loop. It is used in many C-family languages such as: Java, D, or V (Vlang). A C-style for-loop takes three expressions, which are separated by semicolons (;):
+
+for (int i = 0; i < 10; i++) {
+    printf("Hi! ");
+}
+
+The first expression is a piece of code that is run before the loop first runs any code or checks its condition. Here, it "initializes" a new variable i with the "type" int, which is an integer (whole number). It is set to 0. The second expression is the condition the loop checks before it runs its code. If this condition is not met, the loop has ended. The third expression is a piece of code which is run after every iteration of the loop, that means every time after the code in the loop has run. i++ is just another way to write i = i + 1, which increases the value of i by 1. To sum it up, the for-loop above can also be written as:
+
+int i = 0;
+while (i < 10) {
+    printf("Hi! ");
+    i = i + 1;
+}
+
+This will display the message "Hi!" ten times.
+Comments
+
+In the program, a comment is information that is meant to be read by people who are reading the program. Comments have a special symbol in front of them that tells the computer that they are comments and should not be read as code.
+
+Comments are used to explain how a certain part of a program works. This is helpful when multiple people are working on the same program, and if they need to work on a section where someone else was working on. If the programmer that was working on it first left behind comments for any other programmer that works on it later, it will help them know faster what is going on in the program.
+
+Here is an example of programming comments in the C programming language. In C and many C-family languages, the two slash symbols "//" known as a forward slashes, are used. With the comments, a person can read the code and know what is going on.
+
+#include <stdio.h>
+// This is a comment, ignored by the computer
+int main(void) { // Here the starting point of the program is defined
+    printf("Hello world!\n"); // Actual process
+    return EXIT_SUCCESS; // Tell everyone that we had success
+}
+
+Sometimes, a programmer may need to remove something from the code, but for many different reasons, they may not want to just simply delete it. An easy solution is to use the comment symbol. The computer will think that the code is just comments, rather than actual code, but the programmer will still be able to see it and read it.
+
+Here is an example of that in the Perl programming language. In Perl, the "#" symbol is used for comments, instead of forward slashes "//" like in the C programming language.
+
+$name = "Sam"; #we set the name variable to be Sam
+$age = 14; #We set the age to be 14
+# $country = "France";  because of the special comment symbol at the beginning of the line, this line is now a comment.
+
+Debugging
+
+Computer programmers make mistakes when writing codes. The mistakes are called bugs and cause the program to follow the wrong instructions. Debugging is the process of finding and fixing the mistakes. To debug code is to find such mistakes.
+
+There are many debugging methods. Software such as text editors and IDEs have tools that can detect specific mistakes in the codes before the program is executed. Programmers can also use programs called debuggers. A debugger can run a program step by step and track how values of specific variables change when the program is running. Programmers can use a debugger to find where the mistake happened in the code.
+
+Programming paradigms are a way of grouping programming languages by what they do. Languages can be in more than one paradigm.
+
+Some paradigms look at the way the code is run, such as allowing side effects, or having to do things in a certain order. Other paradigms look at the way that code is grouped, such as putting code into one or two pieces (or instead, many small pieces). Some other paradigms look at the order and pieces that make the program the way it is.
+
+There are two main groups of paradigms, imperative and declarative. A language can be both at the same time.[1][2]
+Imperative programming
+
+In imperative programs, programmers give the computer a set of ordered steps that need to be done in order to do something. If someone wanted the computer to draw a cat face, they might give directions like "Draw a circle here, draw two smaller circles there, draw two triangles on top" and so on. Imperative programs sometimes have a lot of side effects.
+
+There are two major imperative paradigms, and a lot of the time a language will have both:
+
+    Structured – The computer is given directions that are always in a certain order. Steps like "go back to step 3" (known as goto statements) are not allowed.
+        Procedural – The program lets the programmer give a name to a list of orders, which turns those orders into a "procedure" they can use later. Most structured languages are also procedural.
+    Object-Oriented – Ideas are explained to the computer using objects, pieces of code that have a set of orders they can be given and some information about them.
+
+Declarative programming
+
+In declarative paradigms, the programmer tells the computer what to do instead of how to do it. If they wanted the computer to draw a cat face, they might give directions like "Draw a face, draw two eyes, two ears, and a mouth".
+
+The most well-known declarative paradigms are:[3]
+
+    Functional – Most of the work is done by functions with no side effects.
+    Logic – A set of facts are stated, and then one or more "questions" are asked.
+    Event-driven – Pieces of code are set to run when certain things happen (like the computer being turned on).
+
+Other paradigms
+
+Some paradigms can be found in both imperative and declarative languages. These paradigms are usually found with one of the above paradigms instead of going on their own.
+
+    Parallel: More than one piece of code is run at the same time.
+    Meta: Special things in the language let the programmer change the way the language itself acts.
+
+Overview
+Overview of the various programming paradigms according to Peter Van Roy[4]: 5 [5]
+
+Programming languages are grouped by paradigms in the same way that machines might be grouped by what they're used for.
+
+A few languages fit in just one main paradigm, such as:
+
+    Smalltalk (object-oriented)
+    Assembly (imperative, but not structured or object-oriented)
+    Haskell (functional)
+    Prolog (logic)
+
+Most languages, though, are in more than one paradigm. Some of the ones that stand out for having more than just one are:
+
+    Scala (object-oriented, functional, parallel)
+    Visual Basic (event-driven, object-oriented)
+    Lisp (procedural, functional, object oriented, meta)
+    Scheme (functional, procedural, meta)
+    Perl (functional, procedural, meta, object-oriented, event-driven)
+    Python (functional, object-oriented, procedural)
+    V (Vlang) (functional, imperative, structured, concurrent)
+    Ruby (functional, object-oriented, procedural)
+    Wolfram Language (functional, procedural, generally declarative)
+    Oz (logic, functional, imperative, object-oriented)
+    F# (functional, imperative, object-oriented, meta)
+
+Having more paradigms is not always good. One time that having fewer paradigms can be a good thing is when there is a language that is only functional. A function in one of these languages sometimes does less work (like only going over the parts of a group of things it actually needs to) than it might have to if the language was also procedural.[6]
+
+Many programming paradigms are as well known for the things they do not let people do as for those they do let people do. One time where this is true is functional languages. When a functional language is only or mostly functional, it usually will not allow side-effects.[6] Another time where this is true is structured programming: it is different from normal imperative languages because it does not let programmers use "goto statements" (statements telling the program to go to an earlier step). Because of this and other reasons, people sometimes think new paradigms do not allow enough things.[7] It is sometimes okay for the computer to not let people do things, though: it can help people avoid problems with their code, and let the computer make guesses that so it can run code faster, or even check code for problems before the code runs!
+Problems with paradigms
+
+Some people who study programming languages do not like that paradigms are used to group programming languages, such as Harper[8] and Krishnamurthi.[9] Those people say that a lot of programming languages can't just be grouped into paradigms because languages borrow things and ideas from lots of paradigms.
+History
+
+New paradigms have been created over time, and people either pointed them out at the time, or when looking back. One of the first paradigms that was recognized as a new way of programming was structured programming from the 1960s. The idea of a "programming paradigm" is from 1978 if not earlier, when Robert W. Floyd used it while teaching. The word "paradigm" in the way Robert meant it was first used by Thomas Kuhn in his book, The Structure of Scientific Revolutions (1962).[10]
+Machine code
+
+The lowest-level (closest to how the computer likes to understand things) and oldest programming paradigm is machine code,[11] an imperative paradigm. The directions in machine code are just a set of numbers in a certain order. Assembly language is a little bit less low-level (and a little bit less old). In assembly language, the directions for the computer are given mnemonics (easier-to-remember names), and memory addresses (directions to find a piece of information in the computer) can be given names. These are sometimes called first- and second-generation languages.
+
+In the 1960s, assembly languages were made better by adding new things like library COPY, macros (bits of "special" code that got transformed to normal code before the program started running),[12] running procedures (sets of directions given a name and saved for later), and variables (items given names and saved for later) from outside the program. This let people use some code in more than one project, and not have to worry about with hardware-specific problems (problems that only happen one one kind of computer) thanks to commands (names for directions) like READ/WRITE/GET/PUT.
+
+Assembly was, and sometimes still is, used in systems where it is important for the code to be fast, and it is also used a lot in embedded systems because lets the user have exact control of what the machine does.
+Procedural languages
+
+In the very late 1960s, people started inventing procedural languages. These third-generation languages (the first few of what we now call high-level languages) had words related to what they were trying to solve. For example,
+
+    COmmon Business Oriented Language (COBOL) – uses words like file, move and copy.[13]
+    FORmula TRANslation (FORTRAN) – uses mathematical words and symbols ( shapes used in writing and typing). It was developed mostly for science and engineering.
+    ALGOrithmic Language (ALGOL) – made for writing algorithms (sets of steps telling the computer what to do). It uses mathematical words and symbols, just like FORTRAN.
+    Programming Language One (PL/I) – was supposed to be useful to everyone.
+    Beginners All purpose Symbolic Instruction Code (BASIC) – made to help beginners program.
+    C – a programming language meant to do many things. Dennis Ritchie worked on it from 1969 to 1973 at AT&T Bell Labs.
+
+Object-oriented programming
+Main article: Object-oriented programming
+
+After many people had started using procedural languages, they invented object-oriented programming languages. In these languages, data and its "methods" (ways of manipulating the data) are put in one "object". Some programmers, such as Richard Stallman,[14] do not agree that object-oriented languages are better for explaining ideas to a computer than procedural languages.
+
+Because object-oriented programming is a paradigm, not a language, people have made object oriented assembly languages like HLA (High Level Assembly).
+Declarative paradigms
+
+At the same time, some people were making declarative programming languages. A language that is well known for being declarative is SQL (a language for adding and removing things from tables).
+
+This is a list of programming languages.
+Contents: 	Top – 0-9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+A
+
+    ActionScript
+    Ada
+    AppleScript
+
+B
+
+    B
+    BASIC
+    Batch
+
+C
+
+    C
+    C++
+    C#
+    Clojure
+    COBOL
+    CSS
+
+D
+
+    D
+    Data Base
+    DarkBASIC
+    DJ TILLU
+
+F
+
+    F#
+    Forth
+    Fortran
+    Flutter
+
+G
+
+    GNU Octave
+    Go
+
+H
+
+    Haskell
+    Hope
+    HTML
+
+J
+
+    Java
+    JavaScript
+    Julia
+
+K
+
+    Karel
+    Kotlin
+
+L
+
+    LaTeX
+    LISP
+    Logo
+    Lua
+
+M
+
+    MATLAB
+    Mercury
+    Miranda
+    MoonScript
+
+N
+
+    Nim
+    Node.js
+
+O
+
+    Objective-C
+    OCaml
+
+P
+
+    Pascal
+    Perl
+    PHP
+    Pony
+    Prolog
+    Processing
+    Python
+    Pega
+    Ponga
+
+Q
+
+    QBasic
+
+R
+
+    Ruby
+    Rust
+    R
+
+S
+
+    SATySFi
+    Scala
+    Scheme
+    Scilab
+    SNOBOL
+    SQL
+    Standard ML
+    Symsyn
+    Swift
+
+T
+
+    Tcl
+
+V
+
+    V (Vlang)
+    Visual Basic
+    Visual Basic .NET
+
+Y
+
+    Yabasic
+
+Z
+
+    Zig
+
+
+An algorithm is a list of steps that can be followed to solve a problem using a limited number of steps. For example, a recipe is an algorithm to prepare a dish in a limited amount of time.
+
+The words 'algorithm' and 'algorism' come from the name of a Persian mathematician called Al-Khwārizmī (Persian: خوارزمی, c. 780–850).
+
+In computing, an algorithm is a precise list of operations that could be done by a Turing machine. For the purpose of computing, algorithms are written in pseudocode, flow charts, or programming languages.
+Comparing algorithms
+
+There is usually more than one way to solve a problem. There may be many different recipes to make a certain dish which looks different but ends up tasting the same when all is said and done. The same is true for algorithms. However, some of these ways will be better than others. If a recipe needs lots of complicated ingredients that you do not have, it is not as a good as a simple recipe. When we look at algorithms as a way of solving problems, often we want to know how long it would take a computer to solve the problem using a particular algorithm. When we write algorithms, we like our algorithm to take the least amount of time so that we can solve our problem as quickly as possible.
+
+In cooking, some recipes are more difficult to do than others, because they take more time to finish or have more things to keep track of. It is the same for algorithms, and algorithms are better when they are easier for the computer to do. The thing that measures the difficulty of an algorithm is called complexity. When we ask how complex an algorithm is, often we want to know how long it will take a computer to solve the problem we want it to solve.
+Sorting
+
+This is an example of an algorithm for sorting cards with colors on them into piles of the same color:
+
+    Pick up all of the cards.
+    Pick a card from your hand and look at the color of the card.
+    If there is already a pile of cards of that color, put this card on that pile.
+    If there is no pile of cards of that color, make a new pile of just this card color.
+    If there is still a card in your hand, go back to the second step.
+    If there is not still a card in your hand, then the cards are sorted. You are done.
+
+Sorting by numbers
+
+These are examples of algorithms for sorting a stack of cards with many different numbers, so that the numbers are in order.
+
+Players start with a stack of cards that have not been sorted.
+First algorithm
+
+This algorithm goes through the stack of cards, one card at a time. This card is compared to the next card in the stack. Please note that this position only changes in step 6. This algorithm is called bubble sort. It is slow.
+
+    If the stack of cards is empty, or it only contains one card, it is sorted; you are done.
+    Take the stack of cards. Look at the first card (the top) of the stack.
+    The card you are looking at is card A. The position where card A currently, is in stack P.
+    If there are no more cards in the stack after card A, go to step 8.
+    The next card in the stack is card B.
+    If card B has a lower number than card A, swap the positions of cards A and B. Remember you did this. When you swap cards, do not change the position P.
+    If there is another card in the stack after position P, look at it; go back to step 3.
+    If you did not swap the position of any cards in the last run, you are done; the stack of cards is sorted.
+    Otherwise go back to step 2.
+
+Step-by-step example
+Animation that shows how a bubble sort works
+
+Let us take a stack of the cards with the numbers "5 1 4 2 8", and sort it from smallest number to biggest one using this algorithm. In each step, the algorithm compares the elements written in bold. The top of the stack of cards is on the left-hand side.
+
+First pass:
+( 5 1 4 2 8 ) → ( 1 5 4 2 8 ) Here, the algorithm compares the first two elements, and swaps them.
+( 1 5 4 2 8 ) → ( 1 4 5 2 8 )
+( 1 4 5 2 8 ) → ( 1 4 2 5 8 )
+( 1 4 2 5 8 ) → ( 1 4 2 5 8 ) These elements are already in order, so the algorithm does not swap them.
+Second pass:
+( 1 4 2 5 8 ) → ( 1 4 2 5 8 )
+( 1 4 2 5 8 ) → ( 1 2 4 5 8 )
+( 1 2 4 5 8 ) → ( 1 2 4 5 8 )
+( 1 2 4 5 8 ) → ( 1 2 4 5 8 )
+Now, the stack of cards is already sorted, but our algorithm does not know this. The algorithm needs one whole pass without any swap to know it is sorted.
+Third pass:
+( 1 2 4 5 8 ) → ( 1 2 4 5 8 )
+( 1 2 4 5 8 ) → ( 1 2 4 5 8 )
+( 1 2 4 5 8 ) → ( 1 2 4 5 8 )
+( 1 2 4 5 8 ) → ( 1 2 4 5 8 )
+Finally, the array is sorted, and the algorithm can stop.
+History
+
+This is an easy-to-understand algorithm for sorting. Computer scientists called it Bubble sort, because smaller elements will rise to the top, changing their position in each run. Unfortunately, the algorithm is not very good, because it needs a long time (many passes through the stack of cards) to sort it.
+Second algorithm
+Sorting 7 numbers using the second Sorting by numbers algorithm (Mergesort)
+
+This algorithm uses another idea. Sometimes solving a problem is difficult, but the problem can be changed so it is made of simpler problems that are easier to solve. This is called recursion. It is more difficult to understand than the first example, but it will give a better algorithm.
+Basic idea
+
+    If the stack has no cards in it, or it only has one card, it is sorted, and you are done.
+    Split the stack of cards into two halves of about the same size. If there is an odd number of cards, one of the two stacks will have one card more than the other.
+    Sort each of the two stacks using this algorithm (For each stack, start at item 1 of this list.)
+    Merge the two sorted stacks together, as described below.
+    The result is a sorted stack of cards. You are done.
+
+Merging two stacks together
+
+This works with two stacks of cards. One of them is called A, the other is called B. There is a third stack that is empty at the start, called C. At the end, it will contain the result.
+
+    If either stack A or stack B is empty, put all the cards of the stack that is not empty on top of stack C; you are done, stack C is the result of the merge. (Note: take the whole stack, and put it on stack C; doing it card-by-card will change the order and will not work as it should.)
+    Look at the top cards of stack A and stack B. Put the one with the lower number on top of stack C. If stack C had no cards in it, it will now have one card.
+    If either stack A or stack B has cards left, go back to step 1 to sort them.
+
+History
+
+John von Neumann developed this algorithm in 1945. He did not call it Sorting by numbers, he called it Mergesort. It is a very good algorithm for sorting, compared to others.
+Third algorithm
+The third algorithm for sorting cards. The element with the red bar is chosen as the pivot. At the start it is the element all to the right. This algorithm is called Quicksort.
+
+The first algorithm takes much longer to sort the cards than the second, but it can be improved (made better). Looking at bubble sort, it can be noticed that cards with high numbers move from the top of the stack quite quickly, but cards with low numbers at the bottom of the stack take a long time to rise (move to the top). To improve the first algorithm here is the idea:
+
+    Rather than comparing two cards that are next to each other, at the start a 'special' card is picked. All the other cards are then compared to this card.
+
+    We start out with a stack A. There will be two other stacks B and C, which will be created later.
+    If stack A has no cards, or it only has one card, we are done sorting.
+    A card is picked from stack A, if possible at random. This is called a pivot.
+    All the remaining cards of stack A are compared to this pivot. Cards with a smaller number go to stack B, those with an equal or bigger number go to stack C.
+    If there are any cards in stacks B or C, these stacks need to be sorted with the same algorithm (Start at pos 1 of this list for both stack B and stack C in turn.)
+    Done. The sorted stack of cards first has the sorted stack B, then the pivot, and then the sorted stack C.
+
+History
+
+This algorithm was developed by C. A. R. Hoare in 1960. It is one of most widely used algorithms for sorting today. It is called Quicksort.
+Putting algorithms together
+
+If players have cards with colors and numbers on them, they can sort them by color and number if they do the "sorting by colors" algorithm, then do the "sorting by numbers" algorithm to each colored stack, then put the stacks together.
+
+The sorting-by-numbers algorithms are more difficult to do than the sorting-by-colors algorithm, because they may have to do the steps again many times. One would say that sorting by numbers is more complex.
+
+n mathematics, computer science and linguistics, a formal language is one that has a particular set of symbols, and whose expressions are made according to a particular set of rules. The symbol ℒ is often used as a variable for formal languages in logic.[1]
+
+Unlike natural languages, the symbols and formulas in formal languages are syntactically and semantically related to one another in a precise way.[2] As a result, formal languages are completely (or almost completely) void of ambiguity.[3]
+Examples
+
+Some examples of formal languages include:
+
+    The set of all words over a,b
+    The set {an}, where n is a natural number and an means a repeated n times
+    Finite languages, such as {{a,b},{a,aa,bba}}
+    The set of syntactically correct programs in a given programming language
+    The set of inputs upon which a certain Turing machine halts
+
+Specification
+
+A formal language can be specified in a great variety of ways, such as:
+
+    Strings produced by some formal grammar (see Chomsky hierarchy)
+    Strings described or matched by a regular expression
+    Strings accepted by some automaton, such as a Turing machine or finite state automaton
+    Strings indicated by a decision procedure (a set of related yes/no questions) where the answer is 'yes'
+
+Related pages
+
+    Language for languages in general
+    Syntax for the form of a language in general
+    Semantics for the meanings in a language
+    Natural language for languages that are not formal
+    Computer language for application of formal languages in computing
+    Programming language for the application of formal languages to program computers
+
+
+A computer programmer is a person who makes computer programs using a programming language. Programmers are also called software developers or software engineers or often coders.
+
+A programmer's main jobs are writing program source code, testing if it works, and debugging (fixing) the program if there are problems. Programmers often use software tools such as text editors and IDEs (Integrated Development Environments) to help them work.
+
+Computer programming is a profession that can be done from a computer anywhere in the world. This is called telecommuting - doing work on the Internet instead of in an office.
+
+Some programmers are famous because their software is used by many people. One example is Linus Torvalds, who created an important part of the Linux operating system.
+
+Programming can be done in many different languages and can look very different but do the same thing. An example of this is the Hello world program.
+Video game programmer
+
+A video game programmer is a person; part of a video game development team in charge of programming the code of a video game.
+
+Software engineering is a field of engineering, for designing and writing programs for computers or other electronic devices. A software engineer, or programmer, writes software and compiles the software to make instructions the computer can follow.
+
+Good quality software is easier to fix and add new features. Good documentation and good design are parts of good software. Becoming a software engineer requires experience and practice writing code. Software engineering may be very difficult work. [1] The software release life cycle includes getting the requirements, planning, writing, documenting and testing the software before it is released. When it is released, it is given to other people to use, who are called the "end users". Good software should be user friendly, which means it is easy to use.
+Steps in creating software
+
+Software engineering can broadly be split into the following steps:
+
+    Requirements say what the software should do.
+    Software design is usually done on paper. It says what the different parts of the software are, and how they talk to each other.
+    After the design phase is done, each component (part) of the software is coded. Code is what tells the computer exactly what to do at each step.
+    Testing is done to see if the components meet the requirements and that the system as a whole meet the requirements.
+    Part or all of this process can be repeated if software bugs are found or new requirements are needed.
+
+Tools used in creating software
+
+Software engineers use many tools and practices in making software. Some of the most common are:
+
+    Flowcharts
+    UML diagram
+    Debugging tools
+    Compiler
+    Text editor, usually part of an IDE - Integrated Development Environment
+    Database
+
+Software development is the process of creating a computer software. It includes the software release life cycle of preparing a design, coding the program, and fixing the bugs. The final goal is software release of a product that serves the wishes of users.[1]
+
+Software product is usually a result of research, new development, prototyping, modification, reuse, re-engineering, maintenance, or any other activities.[2]
+
+There are 3 main goals of software development:
+
+    to meet specific needs of a specific client/business;
+    to meet a need of some set of potential users;
+    for personal use.
+
+Process
+
+A software development process (model, methodology) is a system that is used to structure, plan, and control the process of developing information systems. Each model is defferent, more or less structured and is considered to be suitable to only some kinds of projects.[3]
+
+There are several stages of software development:
+
+    Analyzing the problem
+    Market research
+    Gathering requirements for the proposed software
+    Devising a plan or design for the software
+    Implementation (coding) of the software
+    Testing the software
+    Deployment
+    Maintenance and bug fixing
+
+Activities
+Understanding the need
+
+There are different sources of ideas for software products like market research. The next step is market evaluation. It includes a check of cost and time assumptions, economic feasibility, fit with existing channels distribution, effects on existing product lines, required features, fit with the company's marketing objectives.[4]
+
+This process is also connected with non-technical activities like human resources, risk management, intellectual property, budgeting, crisis management, etc.
+Planning
+
+An important task in creating a software program is understanding the requirements.[5] The software engineers must accept the client's idea and adapt it to the working process.
+Designing
+
+After establishing the requirements, the engineers start creating a software design document. Design of the software means the high-level design of the main modules with a full picture of how the parts fit together. The language, operating system, and hardware components should be clear at this stage.
+Implementation, testing and documenting
+
+There are 3 next processes which are combined:
+
+    implementation — programming the code for the project.
+    testing — looking for defects
+    documenting — making documents of the inner design of software, API can be also included
+
+Deployment and maintenance
+
+The deployment includes installation, customization, testing, and possibly a longer period of evaluation.
+
+Software training and support are important because software is only effective if it is used rightly.
+
+Maintaining and improving software is the stage to cope with new faults or requirements, it usually takes a lot of time and effort.
+
+A database is a computer system for storing and taking care of data (any kind of information).
+
+When the software that runs a database is separate from the programs that use the database, it is called a database engine.
+
+Information stored inside a database is usually stored in an organized way. Data about a person that would have been written on a piece of paper before databases would be stored in a record in a database. A collection of person records that would have been an address book before databases would be stored in a file or table.
+Uses for database systems
+
+Uses for database systems include:
+
+    Storing data.
+    Searching for specific information within the data.
+    Allowing multiple people to look at and change the data at the same time.
+    Managing who is allowed to see the data and who can change it.
+    Managing rules about the data. A rule might say November has 30 days. This means if someone enters November 31 as a date, this date will be rejected.
+
+Changing data
+
+In most databases, data can change. This also means, that in many cases, changing the data needs to be done in several steps. This is because the data is often stored in more than one tables or files that need to work together to make sense. In many cases all the steps that are needed for a given change are grouped in what is called a transaction. If something goes wrong, all the steps are undone. Being undone is another way of saying the transaction was rolled back. If all the steps are successful, they can be made a permanent part of the database. People talk about a transaction being committed. Both rollback and commit affect all the steps in a transaction.
+
+The reason why a transaction is rolled back could be that the user or program did not want to finish the change. It could also mean that there is a problem. The database system itself might have a problem during the change. The change might break the rules of the data.
+Guarantees about the data
+
+In order to be able to do this, many databases follow the ACID principle:[1]
+
+    All. Either all tasks of a given set (called a transaction) are done, or none of them is. This is known as Atomicity.
+    Complete. The data in the database always makes sense. There is no half-done (invalid) data. This is known as Consistency.
+    Independent. If many people work on the same data, they will not see (or impact) each other. Each of them has their own view of the database, which is independent of the others. This is known as Isolation.
+    Done. Transactions must be committed, when they are done. Once the committed, they can not be undone. This is known as Durability.
+
+Most relational databases follow the ACID principle. ACID is expensive, which means that it takes the system enough time and other things to do it that it that some systems might not be able to. Because it is expensive, many database systems that are not relational databases don't use the ACID principle.
+CAP Theorem Venn Diagram
+
+Around the year 2000, Eric Brewer presented what he called the CAP theorem. It is not as strong as the ACID principle, but many larger, distributed databases use it. Eric Brewer states that any distributed data store can provide only two of the following three guarantees:[2][3][4]
+
+    Consistency: Every read gets the result of the most recent write.
+    Availability: Every read gets a non-error response, but there is no guarantee that it is the most recent write.
+    Partition tolerance: Even if messages are lost, the system continues to work.
+
+When they talked about the CAP theorem, people also often mentioned the term eventual consistency. It means that sooner or later, the data will be consistent, if there's enough time without writes, or errors.
+Database model
+
+There are different ways how to represent the data.
+
+    Simple files (called flat files): This is the most simple form of database system. All the data is stored in a simple file.
+    Hierarchical model: The data is organized like a tree. Every piece of data relates to another piece of data that is closer to the root of the tree.
+    Network model: This is similar to the hierarchical model, but has much more complex structure. Every piece of data relates to another piece of data, but there is no single root that everything relates to.
+    Relational model: This is the most widely used kind of database in business. Data is organized in tables. The tables can be joined together as needed for queries. This model uses set theory and predicate logic.
+    Object-oriented model: The data is represented in the form of objects. Software created using object-oriented programming can work easily with the data.
+    Object–relational model: This uses parts of both the relational model and the object-oriented model.
+    NoSQL model:[5] This is a new kind of database model and is increasing being used in the industry in big data and real-time web applications.[6] The data in this model is stored as key-value pairs without any strict hierarchy as in other models. NoSQL systems are also referred to as "Not only SQL" because they are often used without using SQL, but sometimes they can be used with SQL.[7]
+
+Ways to organize the data
+
+Data can be looked at from different perspectives, and it can be organized in different ways.
+
+Database Normalisation was developed to organize data. Currently there are six Normal forms. These are ways to make some databases faster and make the data take less space.
+
+An example of database normalization is storing a person's address in one place, and linking that address to all the other records about that person. When the address is updated in the one place it is stored, all the other records will be linked to the new address automatically.
+
+A text editor is a program that is run on a computer that can create and change text. The text can be saved into a file that is called a "text file". Text editors can be used for a lot of things. Many people use them to write documents. Some people write code (like HTML or C++) using a text editor.
+
+Some text editors can edit rich text. Rich text allows bold text, italic text, and other things. This is why rich text is different form "text file" which do not have bold text or italic text properties.
+
+Most text editors today support "search and replace". A computer will quickly find some text the user wants. The user can tell the computer to replace the found text with something else. This can be in part or all of the document.
+
+Copy, cut and paste are other common options in text editors. Copy allows users to instantly add a copy of text in one place to another place. Cut and paste are similar, except that the text is moved from one place to another instead of being copied. This is very useful when a writer wishes to put his paragraphs in a different order, for example.
+
+Sometimes users make mistakes, or need to do the same thing over and over without getting bored. This is what the undo and redo features do. Users can reverse their mistakes, or quickly repeat their actions. Some text editors allow many mistakes in a row to be reversed; others allow only one or two.
+
+Computer security, also known as cybersecurity or IT security, is about protecting computer systems, networks, and software from threats like data theft, unauthorized access, or damage.[1][2]
+
+As people rely on computers more, it has become important to protect the Internet and smart devices like smartphones and IoT devices from the world. With information systems becoming more complex, securing them is a big challenge we face today, especially for areas like power grids, elections, and finance.[3][4] While digital tools like passwords and encryption are key, traditional physical security, like locks, are still significant considerations. Cybersecurity is a broad field and doesn’t fully overlap with other types of security. It can be categorized into 3 areas:
+
+    Database protection, which involves encryption, control, data backup, and regular access monitoring.
+    Identity and Access Management (IAM) provides access to systems and data based on the level of trust and user rights.
+    Threat detection and prevention includes antivirus software, firewalls and intrusion prevention systems (IPS).[5]
+
+Why Cybersecurity is Important
+Prevention of Cyberattacks
+
+Cybersecurity measures help prevent various attacks, including malware, ransomware, and phishing. These attacks can result in significant operational disruption,[6] data loss, and financial damages. The global average cost of a single data breach reached USD 4.88 million in 2024, which is a 10% increase over the year before.[7] This figure reflects direct financial losses and the long-term costs associated with incident response,[8] legal liabilities, and reputational damage due to cyberattacks.[9]
+Protection of Data
+
+Cybersecurity plays a critical role in safeguarding sensitive information, including personally identifiable information (PII),[10] financial records, healthcare data, intellectual property, and business intelligence.[11] These categories of data are frequently targeted in cyberattacks due to their value for identity theft, financial fraud,[12] and other forms of exploitation. Unauthorized access[13] to such data can result in significant individual harm and institutional reputational damage.
+
+The scale of data exposure continues to grow annually. In 2024, it was reported that personal data belonging to over 1.7 billion individuals was compromised in various breaches.[14] This widespread compromise shows that data breaches are becoming more serious and common, putting regular people at risk of identity theft, financial loss, and privacy violations. This highlights the fact that cybersecurity is essential not only for organizations but also for the protection of the general public. It plays a vital role in ensuring the security of individuals’ private information, safeguarding them from the rising threats associated with an increasingly interconnected digital environment.
+Compliance and Regulatory Requirements
+
+Various laws and regulations, such as the General Data Protection Regulation (GDPR), the Health Insurance Portability and Accountability Act (HIPAA), and the Federal Information Security Modernization Act (FISMA), mandate specific cybersecurity standards. Organizations must comply with these to avoid legal and financial penalties.
+
+Computer science is the science of information. Computer scientists study different ways of reading, using, and encoding information.
+
+There are many different areas within computer science. In some areas, scientists only work with ideas "on paper". In other areas, they use those ideas to make things like computers and computer programs.
+
+A person who works in computer science will often need to understand logic and mathematics.
+Common tasks for a computer scientist
+Asking questions
+
+This is so people can find new and easier ways to do things, and to use information to approach problems.
+
+While computers can do some things easily (like simple math, or sorting out a list of names from A-to-Z), computers cannot answer questions when there is not enough information, or when there is no real answer. Also, computers may take too much time to finish long tasks. For example, it may take too long to find the shortest way through all of the towns in the USA — so instead a computer will try to make a close guess. A computer will answer these simpler questions much faster.
+Answering questions
+
+Algorithms are a specific set of instructions or steps on how to complete a task. For example, a computer scientist wants to sort playing cards. There are many ways to sort them — by suits (diamonds, clubs, hearts, and spades) or by numbers (2, 3, 4, 5, 6, 7, 8, 9, 10, Jack, Queen, King, and Ace). By deciding on a set of steps to sort the cards, the scientist has created an algorithm. The scientist then needs to test whether this algorithm works. This shows how well and how fast the algorithm sorts cards.
+
+A simple but slow algorithm is: from one end of the deck, take the first and second cards and check whether they are sorted in the correct order. If they are not, switch them so they are sorted. Do this again with the second and third cards. Repeat these steps with the third and fourth cards, and continue until you get to the end of the deck. Then, starting from the beginning of the deck again, repeat the same steps going though the deck over and over until the deck is sorted. This is called a bubble sort. This method will work, but it will take a very long time.
+
+A better algorithm is: find the first card with the smallest suit and smallest number (ace of spades, according to New Deck Order), and place it at the start. After this, look for the second card, and so on. This algorithm is much faster than bubble sort. This algorithm is called a "selection sort".
+
+Ada Lovelace wrote the first computer algorithm in 1843, for a computer that was never finished. Computer software began during World War II.[1] Computer science separated from the other sciences during the 1960s and 1970s. Now, computer science has its own methods and technical terms. It is related to electrical engineering, mathematics, and language science.
+
+Computer science has two areas of study. They are known as theoretical computer science and applied computer science. Theoretical computer science looks at how computers do things so that computers can be faster. It also tries to figure out what the limits of computers are. Applied computer science looks at what computers can do to help people solve problems.
+
+Computer engineering looks at the physical parts of computers (hardware). Software engineering looks at the use of computer programs and how to make them.
+Parts of computer science
+Central math
+
+    Boolean algebra (when something can only be true or false)
+    Computer numbering formats (how computers count)
+    Discrete mathematics (math with numbers a person can count)
+    Symbolic logic (clear ways of talking about math)
+    Order of operations (which math operations are performed first)
+
+How an ideal computer works
+
+    Algorithmic information theory (how easily can a computer answer a question?)
+    Complexity theory (how much time and memory does a computer need to answer a question?)
+    Computability theory (can a computer do something?)
+    Information theory (math that looks at data and how to process data)
+    Theory of computation (how to answer questions on a computer using algorithms)
+    Graph theory (math that looks for directions from one point to another)
+    Type theory (what kinds of data should computers work with?)
+    Denotational semantics (math for computer languages)
+    Algorithms (looking at how to answer a question)
+    Compilers (turning words into computer programs)
+    Lexical analysis (how to turn words into data)
+    Microprogramming (how to control the most important part of a computer)
+    Operating systems (big computer programs, e.g. Linux, Microsoft Windows, Mac OS to control the computer hardware and software)
+    Cryptography (hiding data)
+    Parallel computing (doing many instructions at the same time)
+    Theoretical computer science (how information can be processed)
+
+Computer science at work
+
+    Artificial intelligence (making computers learn and talk, similar to people)
+    Computer architecture (designing a computer)
+    Computer graphics (making pictures with computers)
+    Computer networks (joining computers to other computers)
+    Computer program (how to tell a computer to do something)
+    Computer programming (writing, or making, computer programs)
+    Computer security (making computers and their data safe)
+    Databases (a way to sort and keep data)
+    Data structure (how to build or group data)
+    Distributed computing (using more than one computer to solve a difficult problem)
+    Information retrieval (getting data back from a computer)
+    Programming languages (languages that a programmer uses to make computer programs)
+    Program specification (what a program is supposed to do)
+    Program verification (making sure a computer program does what it should do, see debugging)
+    Robotics (using computers to control robots and machines)
+    Software engineering (how programmers write programs)
+    Blockchain (use blockchain technology for security, and privacy)
+
+What computer science does
+
+    Benchmark (testing a computer's power or speed)
+    Computer vision (how computers can see and understand images)
+    Collision detection (how computers help robots move without hitting something)
+    Data compression (making data smaller)
+    Data structures (how computers group and sort data)
+    Data acquisition (putting data into computers)
+    Design patterns (answers to common software engineering problems)
+    Digital signal processing (cleaning and "looking" at data)
+    File formats (how a file is arranged)
+    Human-computer interaction (how humans use computers)
+    Information security (keeping data safe from other people)
+    Internet (a large network that joins almost all computers)
+    Web applications (computer programs on the Internet)
+    Optimization (making computer programs work better)
+    Software metrics (ways to measure computer programs, such as counting lines of code or number of operations)
+    VLSI design (the making of a very large and complex computer system)
+
+A computer is a machine that uses electronics to input, process, store, and output data. Data is information such as numbers, words, and lists. Input of data means to read information from a keyboard, a storage device like a hard drive, or a sensor. The computer processes or changes the data by following the instructions in software programs. A computer program is a list of instructions the computer has to perform. Programs usually perform mathematical calculations, modify data, or move it around. The data is then saved on a storage device, shown on a display, or sent to another computer. Computers can be connected together to form a network such as the internet, allowing the computers to communicate with each other.
+
+The processor of a computer is made from integrated circuits (chips) that contain many transistors. Most computers are digital, which means that they represent information using binary digits, or bits. Computers come in different shapes and sizes, depending on the brand, model, and purpose. They range from small computers, such as smartphones and laptops, to large computers, such as supercomputers.
+Characteristics
+
+Two things that often define a computer are that it responds to a specific instruction set in a well-defined manner, and that it can execute a stored list of instructions called a program. There are four main actions in a computer: inputting, storing, outputting and processing.
+
+Modern computers can do billions of calculations in a second. Being able to calculate many times per second allows modern computers to multi-task, which means they can do many different tasks at the same time. Computers do many different jobs where automation is useful. Some examples are controlling traffic lights, vehicles, security systems, washing machines and digital televisions.
+
+Computers can be designed to do almost anything with certain information. Computers are used to control large and small machines that, in the past, were controlled by humans. Billions of people have a personal computer at home or at work. They are used for things such as calculation, listening to music, reading, writing, or playing games.
+Hardware
+
+Modern computers are electronic computer hardware. They do mathematical arithmetic very quickly, but computers do not really "think." They only follow the instructions in their software programs. The software uses the hardware when the user gives it instructions and produces useful outputs.
+Controls
+
+Computers are controlled with user interfaces. Input devices which include keyboards, computer mice, buttons, and touch screens, etc. Computers are electronic computer hardware.
+Programs
+
+Computer programs are designed or written by computer programmers. A few programmers write programs in the computer's own language, called machine code. Most programs are written using a programming language like: C, Fortran, JavaScript, Lisp, and Pascal. These programming languages are more like the language with which one talks and writes every day. The compiler converts the user's instructions into binary code (machine code) that the computer will understand and do what is needed.
+History of computers
+The Jacquard loom was one of the first programmable devices.
+First computer
+
+In 1837, Charles Babbage proposed the first general mechanical computer, the Analytical Engine. The Analytical Engine contained an Arithmetic Logic Unit, basic flow control, punched cards, and integrated memory. It is the first general-purpose computer concept that could be used for many things and not only one particular program. However, this computer was never built while Charles Babbage was alive, because he didn't have enough money. In 1910, Henry Babbage, Charles Babbage's youngest son, was able to finish a part of this machine and do basic calculations.
+Main article: Computer programming
+
+Before the computer era there were machines that could do the same thing over and over again, like a music box. People began to want to be able to tell their machine to do different things. For example, they wanted to tell the music box to play different music every time. This part of computer history is called the "history of programmable machines", which in simple words means "the history of machines that I can order to do different things if I know how to speak their language."
+
+One of the first examples of programmable machines was built by Hero of Alexandria (c. 10–70 AD). He built a mechanical theater which performed a play lasting 10 minutes and was operated by a complex system of ropes and drums. These ropes and drums were the language of the machine- they told what the machine did and when. Some people argue that this is the first programmable machine.[1]
+
+Some people disagree on which early computer is programmable. Many say the "castle clock", an astronomical clock invented by Al-Jazari in 1206, is the first known programmable analog computer.[2][3] The length of day and night could be adjusted every day in order to account for the changing lengths of day and night throughout the year.[4] Some count this daily adjustment as computer programming.
+
+Others say the first computer was made by Charles Babbage.[4] Ada Lovelace is considered to be the first programmer.[5][6][7]
+The computing era
+
+At the end of the Middle Ages, people started thinking math and engineering were more important. In 1623, Wilhelm Schickard made a mechanical calculator. Other Europeans made more calculators after him. They were not modern computers because they could only add, subtract, and multiply- you could not change what they did to make them do something like play Tetris. Because of this, we say they were not programmable. Now engineers use computers to design and plan.
+
+In 1801, Joseph Marie Jacquard used punched paper cards to tell his textile loom what kind of pattern to weave. He could use punch cards to tell the loom what to do, and he could change the punch cards, which means he could program the loom to weave the pattern he wanted. This means the loom was programmable. At the end of the 1800s Herman Hollerith invented the recording of data on a medium that could then be read by a machine, developing punched card data processing technology for the 1890 U.S. census. His tabulating machines read and summarized data stored on punched cards and they began use for government and commercial data processing.
+
+Charles Babbage wanted to make a similar machine that could calculate. He called it "The Analytical Engine".[8] Because Babbage did not have enough money and always changed his design when he had a better idea, he never built his Analytical Engine.
+
+As time went on, computers were used more. People get bored easily doing the same thing over and over. Imagine spending your life writing things down on index cards, storing them, and then having to go find them again. The U.S. Census Bureau in 1890 had hundreds of people doing just that. It was expensive, and reports took a long time. Then an engineer worked out how to make machines do a lot of the work. Herman Hollerith invented a tabulating machine that would automatically add up information that the Census bureau collected. The Computing Tabulating Recording Corporation (which later became IBM) made his machines. They leased the machines instead of selling them. Makers of machines had long helped their users understand and repair them, and CTR's tech support was especially good.
+
+Because of machines like this, new ways of talking to these machines were invented, and new types of machines were invented, and eventually the computer as we know it was born.
+Analog and digital computers
+
+In the first half of the 20th century, scientists started using computers, mostly because scientists had a lot of math to figure out and wanted to spend more of their time thinking about science questions instead of spending hours adding numbers together. For example, if they had to launch a rocket ship, they needed to do a lot of math to make sure the rocket worked right. So they put together computers. These analog computers used analog circuits, which made them very hard to program. In the 1930s, they invented digital computers, and soon made them easier to program. However this is not the case as many consecutive attempts have been made to bring arithmetic logic to l3.Analog computers are mechanical or electronic devices which solve problems.Some are used to control machines as well.
+High-scale computers
+
+Scientists figured out how to make and use digital computers in the 1930s to 1940s. Scientists made a lot of digital computers, and as they did, they figured out how to ask them the right sorts of questions to get the most out of them. Here are a few of the computers they built:
+Defining characteristics of some early digital computers of the 1940s (In the history of computing hardware) Name	First operational	Numeral system	Computing mechanism	Programming	Turing complete
+Zuse Z3 (Germany)	May 1941	Binary	Electro-mechanical	Program-controlled by punched film stock	Yes (1998)
+Atanasoff–Berry Computer (US)	mid-1941	Binary	Electronic	Not programmable—single purpose	No
+Colossus (UK)	January 1944	Binary	Electronic	Program-controlled by patch cables and switches	No
+Harvard Mark I – IBM ASCC (US)	1944	Decimal	Electro-mechanical	Program-controlled by 24-channel punched paper tape (but no conditional branch)	No
+ENIAC (US)	November 1945	Decimal	Electronic	Program-controlled by patch cables and switches	Yes
+Manchester Small-Scale Experimental Machine (UK)	June 1948	Binary	Electronic	Stored-program in Williams cathode ray tube memory	Yes
+Modified ENIAC (US)	September 1948	Decimal	Electronic	Program-controlled by patch cables and switches plus a primitive read-only stored programming mechanism using the Function Tables as program ROM	Yes
+EDSAC (UK)	May 1949	Binary	Electronic	Stored-program in mercury delay line memory	Yes
+Manchester Mark 1 (UK)	October 1949	Binary	Electronic	Stored-program in Williams cathode ray tube memory and magnetic drum memory	Yes
+CSIRAC (Australia)	November 1949	Binary	Electronic	Stored-program in mercury delay line memory	Yes
+EDSAC was one of the first computers that remembered what you told it even after you turned the power off. This is called (von Neumann) architecture.
+
+    Konrad Zuse's electromechanical "Z machines". The Z3 (1941) was the first working machine that used binary arithmetic. Binary arithmetic means using "Yes" and "No." to add numbers together. You could also program it. In 1998 the Z3 was proved to be Turing complete. Turing complete means that it is possible to tell this particular computer anything that it is mathematically possible to tell a computer. It is the world's first modern computer.
+    The non-programmable Atanasoff–Berry Computer (1941) which used vacuum tubes to store "yes" and "no" answers, and regenerative capacitor memory.
+    The Harvard Mark I (1944), A big computer that you could kind of program.
+    The U.S. Army's Ballistics Research Laboratory ENIAC (1946), which could add numbers the way people do (using the numbers 0 through 9) and is sometimes called the first general purpose electronic computer (since Konrad Zuse's Z3 of 1941 used electromagnets instead of electronics). At first, however, the only way to reprogram ENIAC was by rewiring it.
+
+Several developers of ENIAC saw its problems. They invented a way to for a computer to remember what they had told it, and a way to change what it remembered. This is known as "stored program architecture" or von Neumann architecture. John von Neumann talked about this design in the paper First Draft of a Report on the EDVAC, distributed in 1945. A number of projects to develop computers based on the stored-program architecture started around this time. The first of these was completed in Great Britain. The first to be demonstrated working was the Manchester Small-Scale Experimental Machine (SSEM or "Baby"), while the EDSAC, completed a year after SSEM, was the first really useful computer that used the stored program design. Shortly afterwards, the machine originally described by von Neumann's paper—EDVAC—was completed but was not ready for two years.
+
+Nearly all modern computers use the stored-program architecture. It has become the main concept which defines a modern computer. The technologies used to build computers have changed since the 1940s, but many current computers still use the von-Neumann architecture.
+Microprocessors are miniaturized devices that often implement stored program CPUs.
+
+In the 1950s computers were built out of mostly vacuum tubes. Transistors replaced vacuum tubes in the 1960s because they were smaller and cheaper. They also need less power and do not break down as much as vacuum tubes. In the 1970s, technologies were based on integrated circuits. Microprocessors, such as the Intel 4004 made computers smaller, cheaper, faster and more reliable. By the 1980s, microcontrollers became small and cheap enough to replace mechanical controls in things like washing machines. The 1980s also saw home computers and personal computers. With the evolution of the Internet, personal computers are becoming as common as the television and the telephone in the household.
+
+In 2005 Nokia started to call some of its mobile phones (the N-series) "multimedia computers" and after the launch of the Apple iPhone in 2007, many are now starting to add the smartphone category among "real" computers. In 2008, if smartphones are included in the numbers of computers in the world, the biggest computer maker by units sold, was no longer Hewlett-Packard, but rather Nokia.[9]
+Kinds of computers
+
+There are many types of computers. Some include:
+
+    Personal computer
+    Workstation
+    Mainframe
+    Minicomputer
+    Supercomputer
+    Embedded system
+    Tablet computer
+    Quantum computer
+
+A "desktop computer" is a small machine that has a screen (which is not part of the computer). Most people keep them on top of a desk, which is why they are called "desktop computers." "Laptop computers" are computers small enough to fit on your lap. This makes them easy to carry around. Both laptops and desktops are called personal computers, because one person at a time uses them for things like playing music, surfing the web, or playing video games.
+
+There are larger computers that can be used by multiple people at the same time. These are called "mainframes," and these computers do all the things that make things like the internet work. You can think of a personal computer like this: the personal computer is like your skin: you can see it, other people can see it, and through your skin you feel wind, water, air, and the rest of the world. A mainframe is more like your internal organs: you never see them, and you barely even think about them, but if they suddenly went missing, you would have some very big problems.
+
+An embedded computer, also called an embedded system is a computer that does one thing and one thing only, and usually does it very well. For example, an alarm clock is an embedded computer. It tells the time. Unlike your personal computer, you cannot use your clock to play Tetris. Because of this, we say that embedded computers cannot be programmed because you cannot install more programs on your clock. Some mobile phones, automatic teller machines, microwave ovens, CD players and cars are operated by embedded computers.
+All-in-one PC
+
+All-in-one computers are desktop computers that have all of the computer's inner mechanisms in the same case as the monitor. Apple has made several popular examples of all-in-one computers, such as the original Macintosh of the mid-1980s and the iMac of the late 1990s and 2000s.
+Uses of computers
+At home
+
+    Playing computer games
+    Writing
+    Solving math problems
+    Watching videos
+    Listening to music and audio
+    Audio, Video and photo editing
+    Creating sound or video
+    Communicating with other people
+    Using The Internet
+    Online shopping
+    Drawing
+    Online bill payments
+    Online business
+
+At work
+
+    Word processing
+    Spreadsheets
+    Presentations
+    Photo Editing
+    E-mail
+    Video editing/rendering/encoding
+    Audio recording
+    System Management
+    Website Development
+    Software Development
+
+Working methods
+
+Computers store data and the instructions as numbers, because computers can do things with numbers very quickly. These data are stored as binary symbols (1s and 0s). A 1 or a 0 symbol stored by a computer is called a bit, which comes from the words binary digit. Computers can use many bits together to represent instructions and the data that these instructions use. A list of instructions is called a program and is stored on the computer's hard disk. Computers work through the program by using a central processing unit, and they use fast memory called RAM (also known as Random Access Memory) as a space to store the instructions and data while they are doing this. When the computer wants to store the results of the program for later, it uses the hard disk because things stored on a hard disk can still be remembered after the computer is turned off.
+
+An operating system tells the computer how to understand what jobs it has to do, how to do these jobs, and how to tell people the results. Millions of computers may be using the same operating system, while each computer can have its own application programs to do what its user needs. Using the same operating systems makes it easy to learn how to use computers for new things. A user who needs to use a computer for something different, can learn how to use a new application program. Some operating systems can have simple command lines or a fully user-friendly GUI.
+Being Online (Internet)
+
+One of the most important jobs that computers do for people is helping with communication. Communication is how people share information. Computers have helped people move forward in science, medicine, business, and learning, because they let experts from anywhere in the world work with each other and share information. They also let other people communicate with each other, do their jobs almost anywhere, learn about almost anything, or share their opinions with each other. The Internet is the thing that lets people communicate between their computers. The Internet also allows the computer user to play an Online game.
+Computers and waste
+
+A computer is now almost always an electronic device. It usually contains materials that will become electronic waste when discarded. When a new computer is bought in some places, laws require that the cost of its waste management must also be paid for. This is called product stewardship.
+
+Computers can become obsolete quickly, depending on what programs the user runs. Very often, they are thrown away within two or three years, because some newer programs require a more powerful computer. This makes the problem worse, so computer recycling happens a lot. Many projects try to send working computers to developing nations so they can be re-used and will not become waste as quickly, as most people do not need to run new programs. Some computer parts, such as hard drives, can break easily. When these parts end up in the landfill, they can put poisonous chemicals like lead into the ground-water. Hard drives can also contain secret information like credit card numbers. If the hard drive is not erased before being thrown away, an identity thief can get the information from the hard drive, even if the drive doesn't work, and use it, for example, to steal money from the previous owner's bank account.
+Main hardware
+
+Computers come in different forms, but most of them have a common design.
+
+    All computers have a CPU.
+    All computers have some kind of data bus which lets them get inputs or output things to the environment.
+    All computers have some form of memory. These are usually chips (integrated circuits) which can hold information.
+    Many computers have some kind of sensors, which lets them get input from their environment.
+    Many computers have some kind of display device, which lets them show output. They may also have other peripheral devices connected.
+
+A computer has several main parts. When comparing a computer to a human body, the CPU is like a brain. It does most of the thinking and tells the rest of the computer how to work. The CPU is on the Motherboard, which is like the skeleton. It provides the basis for where the other parts go, and carries the nerves that connect them to each other and the CPU. The motherboard is connected to a power supply, which provides electricity to the entire computer. The various drives (CD drive, floppy drive, and on many newer computers, USB flash drive) act like eyes, ears, and fingers, and allow the computer to read different types of storage, in the same way that a human can read different types of books. The hard drive is like a human's memory, and keeps track of all the data stored on the computer. Most computers have a sound card or another method of making sound, which is like vocal cords, or a voice box. Connected to the sound card are speakers, which are like a mouth, and are where the sound comes out. Computers might also have a graphics card, which helps the computer to create visual effects, such as 3D environments, or more realistic colors, and more powerful graphics cards can make more realistic or more advanced images, in the same way a well trained artist can.
+Largest computer companies
+Company name 	Sales
+(US $ billion)
+United States Apple 	220,000
+South Korea Samsung 	212,680
+Taiwan Foxconn 	132,070
+United States HP (Hewlett-Packard) 	112,300
+United States IBM 	99,750
+Japan Hitachi 	87,510
+United States Microsoft 	86,830
+United States Amazon 	74,450
+Japan Sony 	72,340
+Japan Panasonic 	70,830
+United States Google 	59,820
+United States Dell 	56,940
+Japan Toshiba 	56,200
+South Korea LG 	54,750
+United States Intel 	52,700
+
+# Nature, Human Diversity, Identity, and Video Games
+
+## Nature
+
+Nature is the world around us. It includes forests, oceans, mountains, rivers, animals, plants, and many other living things. Every part of nature has an important role in keeping the planet healthy.
+
+Forests provide homes for countless animals. Trees absorb carbon dioxide and release oxygen. Rivers provide fresh water for people, animals, and plants. Oceans regulate the Earth's climate and contain millions of different species.
+
+Biodiversity means the variety of life on Earth. A healthy ecosystem needs many different species. When one species disappears, other organisms can also be affected.
+
+Humans have a responsibility to protect nature. Pollution, deforestation, climate change, and habitat destruction are serious problems. People can help by recycling, reducing waste, planting trees, and protecting wildlife.
+
+Nature also has an important effect on human well-being. Walking through a forest, listening to birds, or watching a sunset can help people relax. Spending time outdoors can improve mood and reduce stress.
+
+## Human Sexuality
+
+Human sexuality is a natural part of human diversity. It includes feelings, attraction, relationships, and personal identity.
+
+Sexual orientation describes who a person may feel romantically or emotionally attracted to. Different people experience attraction in different ways.
+
+Some common sexual orientations include:
+
+- Heterosexuality: attraction to people of a different gender.
+- Homosexuality: attraction to people of the same gender.
+- Bisexuality: attraction to more than one gender.
+- Pansexuality: attraction that is not limited by gender.
+- Asexuality: experiencing little or no sexual attraction.
+
+Some people use other labels. Others do not use any label at all. Everyone has the right to understand their own identity at their own pace.
+
+Sexual orientation does not determine someone's personality, intelligence, hobbies, or abilities. People of every orientation can have different interests and goals.
+
+Respect is important. Nobody should be bullied or treated unfairly because of who they are attracted to.
+
+## Gender and Gender Identity
+
+Gender is a part of human identity. It can involve personal feelings, social roles, and cultural expectations.
+
+Gender identity describes a person's internal sense of their own gender.
+
+Some common gender identities include:
+
+- Cisgender: a person's gender identity matches the sex they were assigned at birth.
+- Transgender: a person's gender identity differs from the sex they were assigned at birth.
+- Non-binary: a person whose gender identity does not fit exclusively into the categories of man or woman.
+- Genderfluid: a person whose gender identity can change over time.
+- Agender: a person who identifies with no gender.
+
+Gender expression is how someone presents themselves to the world. It can include clothing, hairstyle, behavior, and personal style.
+
+Gender expression does not always reveal someone's gender identity. A person can dress in any way they like.
+
+Everyone deserves dignity and respect. Using someone's chosen name and pronouns is a simple way to show respect.
+
+## Video Games
+
+Video games are interactive digital experiences. Players can explore virtual worlds, solve puzzles, compete with others, and experience stories.
+
+There are many different genres of video games.
+
+Action games focus on movement, combat, and quick reactions. Adventure games focus on exploration and storytelling. Role-playing games allow players to develop characters and make decisions. Strategy games require planning and resource management. Simulation games recreate activities such as driving, farming, or building cities.
+
+Open-world games allow players to explore large environments with considerable freedom. Examples include Grand Theft Auto V, Minecraft, The Elder Scrolls V: Skyrim, and Red Dead Redemption 2.
+
+Minecraft is a sandbox game where players can build structures, explore caves, collect resources, and create almost anything they can imagine.
+
+Grand Theft Auto is a popular open-world game series. It features large fictional cities, vehicles, missions, and stories about characters living in those environments.
+
+Video games can encourage creativity, problem-solving, teamwork, and strategic thinking. Some games also teach history, science, programming, and other subjects.
+
+However, balance is important. Gaming should not replace sleep, school, physical activity, or real-life relationships.
+
+## Technology and Artificial Intelligence
+
+Artificial intelligence is a field of computer science focused on creating systems that perform tasks normally associated with human intelligence.
+
+Language models are AI systems trained on large collections of text. They learn patterns in language and use those patterns to generate responses.
+
+A language model does not understand the world in exactly the same way a human does. It processes information using mathematical operations and learned patterns.
+
+Training data has a major effect on a language model. A model trained on books may learn literary writing. A model trained on encyclopedias may produce factual and informative text. A model trained on conversations may learn conversational patterns.
+
+Good training data should be diverse, accurate, clean, and legally usable.
+
+Small language models can be trained on personal computers. Their size is limited by available memory, processing power, and training data.
+
+## Conclusion
+
+Nature, identity, technology, and entertainment are all important parts of modern life.
+
+Nature reminds us that the planet needs protection. Human diversity reminds us that people have different identities and experiences. Video games show how technology can create interactive worlds. Artificial intelligence demonstrates how computers can learn patterns from information.
+
+Learning about different subjects helps people become more informed, creative, and understanding. Knowledge grows through curiosity, practice, and respect for others.
+
+# C# Programming: A Detailed Guide
+
+## 1. Introduction to C#
+
+C# (pronounced C-sharp) is a modern, general-purpose programming language developed by Microsoft. It was first released in 2002 as part of the .NET platform.
+
+C# is designed to be readable, structured, and powerful. It is commonly used for desktop applications, web applications, games, mobile applications, APIs, and enterprise software.
+
+C# is an object-oriented programming language. This means that programmers can organize code into objects and classes. It also supports procedural, functional, and asynchronous programming.
+
+Some common technologies that use C# include:
+- .NET: A platform for building applications.
+- ASP.NET Core: A framework for web applications and APIs.
+- Unity: A popular game engine.
+- Windows Forms and WPF: Frameworks for desktop applications.
+- Entity Framework Core: A tool for working with databases.
+
+## 2. The Structure of a C# Program
+
+A basic C# program looks like this:
+
+```csharp
+using System;
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("Hello, world!");
+    }
+}
+```
+
+The `using System;` statement allows access to types from the System namespace.
+
+The `class Program` declaration defines a class named Program.
+
+The `static void Main()` method is the traditional entry point of a C# console application.
+
+`Console.WriteLine()` prints text to the console and moves to a new line.
+
+Modern C# also supports top-level statements:
+
+```csharp
+Console.WriteLine("Hello, world!");
+```
+
+In this style, the compiler creates the entry point automatically.
+
+## 3. Variables and Data Types
+
+A variable is a named storage location that holds a value.
+
+C# is a statically typed language. This means that each variable has a type known at compile time.
+
+Common data types include:
+
+| Type | Description | Example |
+|---|---|---|
+| int | Whole numbers | 42 |
+| long | Large whole numbers | 9000000000 |
+| float | Decimal numbers with lower precision | 3.14f |
+| double | Decimal numbers with higher precision | 3.14159 |
+| decimal | High-precision decimal values | 19.99m |
+| char | One character | 'A' |
+| string | Text | "Hello" |
+| bool | True or false | true |
+
+Example:
+
+```csharp
+int age = 16;
+string name = "Stanislav";
+double temperature = 22.5;
+bool isLearning = true;
+
+Console.WriteLine(name);
+Console.WriteLine(age);
+```
+
+The `var` keyword allows the compiler to infer a variable's type:
+
+```csharp
+var username = "Player";
+var score = 100;
+```
+
+The compiler knows that `username` is a string and `score` is an integer.
+
+A `const` variable cannot be changed after initialization:
+
+```csharp
+const double Pi = 3.14159;
+```
+
+## 4. Operators
+
+Operators perform operations on values.
+
+### Arithmetic operators
+
+- `+` Addition
+- `-` Subtraction
+- `*` Multiplication
+- `/` Division
+- `%` Modulo (remainder)
+
+Example:
+
+```csharp
+int a = 10;
+int b = 3;
+
+Console.WriteLine(a + b); // 13
+Console.WriteLine(a - b); // 7
+Console.WriteLine(a * b); // 30
+Console.WriteLine(a / b); // 3
+Console.WriteLine(a % b); // 1
+```
+
+When both operands are integers, division produces an integer result. The decimal part is discarded.
+
+### Comparison operators
+
+- `==` Equal to
+- `!=` Not equal to
+- `>` Greater than
+- `<` Less than
+- `>=` Greater than or equal to
+- `<=` Less than or equal to
+
+Comparison operations return a Boolean value.
+
+### Logical operators
+
+- `&&` Logical AND
+- `||` Logical OR
+- `!` Logical NOT
+
+Example:
+
+```csharp
+int age = 20;
+bool hasLicense = true;
+
+if (age >= 18 && hasLicense)
+{
+    Console.WriteLine("Can drive.");
+}
+```
+
+## 5. Conditional Statements
+
+Conditional statements allow a program to make decisions.
+
+### If and else
+
+```csharp
+int temperature = 30;
+
+if (temperature > 25)
+{
+    Console.WriteLine("It is warm.");
+}
+else
+{
+    Console.WriteLine("It is cold.");
+}
+```
+
+The `if` block executes when its condition is true. The `else` block executes otherwise.
+
+### Else if
+
+```csharp
+int score = 85;
+
+if (score >= 90)
+{
+    Console.WriteLine("Excellent");
+}
+else if (score >= 70)
+{
+    Console.WriteLine("Good");
+}
+else
+{
+    Console.WriteLine("Keep practicing");
+}
+```
+
+### Switch statements
+
+A switch statement selects one branch from several possibilities.
+
+```csharp
+int day = 2;
+
+switch (day)
+{
+    case 1:
+        Console.WriteLine("Monday");
+        break;
+
+    case 2:
+        Console.WriteLine("Tuesday");
+        break;
+
+    default:
+        Console.WriteLine("Unknown day");
+        break;
+}
+```
+
+The `break` statement prevents execution from continuing into the next case.
+
+## 6. Loops
+
+Loops repeat code.
+
+### For loop
+
+A for loop is useful when the number of repetitions is known.
+
+```csharp
+for (int i = 0; i < 5; i++)
+{
+    Console.WriteLine(i);
+}
+```
+
+This prints numbers from 0 to 4.
+
+### While loop
+
+A while loop repeats as long as its condition is true.
+
+```csharp
+int counter = 0;
+
+while (counter < 5)
+{
+    Console.WriteLine(counter);
+    counter++;
+}
+```
+
+### Do-while loop
+
+A do-while loop always executes its body at least once.
+
+```csharp
+int number = 0;
+
+do
+{
+    Console.WriteLine(number);
+    number++;
+}
+while (number < 5);
+```
+
+### Foreach loop
+
+A foreach loop iterates over every element in a collection.
+
+```csharp
+string[] fruits = { "Apple", "Banana", "Orange" };
+
+foreach (string fruit in fruits)
+{
+    Console.WriteLine(fruit);
+}
+```
+
+## 7. Arrays
+
+An array stores multiple values of the same type.
+
+Arrays have a fixed length after creation.
+
+```csharp
+int[] numbers = { 10, 20, 30, 40 };
+
+Console.WriteLine(numbers[0]); // 10
+Console.WriteLine(numbers[2]); // 30
+```
+
+Array indexes start at zero.
+
+The `Length` property returns the number of elements:
+
+```csharp
+Console.WriteLine(numbers.Length);
+```
+
+An array can also be created with a specified size:
+
+```csharp
+int[] scores = new int[5];
+
+scores[0] = 100;
+scores[1] = 80;
+```
+
+Accessing an invalid index causes an `IndexOutOfRangeException`.
+
+## 8. Methods
+
+A method is a reusable block of code that performs a task.
+
+Methods help programmers avoid repeating code.
+
+```csharp
+static void SayHello()
+{
+    Console.WriteLine("Hello!");
+}
+```
+
+A method can accept parameters:
+
+```csharp
+static void Greet(string name)
+{
+    Console.WriteLine($"Hello, {name}!");
+}
+```
+
+It can also return a value:
+
+```csharp
+static int Add(int a, int b)
+{
+    return a + b;
+}
+```
+
+Calling the method:
+
+```csharp
+int result = Add(5, 3);
+Console.WriteLine(result);
+```
+
+The `void` keyword means that a method does not return a value.
+
+## 9. Object-Oriented Programming
+
+Object-oriented programming (OOP) is a programming approach based on objects.
+
+An object combines data and behavior.
+
+A class is a blueprint used to create objects.
+
+### Classes and objects
+
+```csharp
+class Car
+{
+    public string Model;
+    public int Speed;
+
+    public void Drive()
+    {
+        Console.WriteLine($"{Model} is driving at {Speed} km/h.");
+    }
+}
+```
+
+Creating an object:
+
+```csharp
+Car myCar = new Car();
+
+myCar.Model = "BMW M4";
+myCar.Speed = 120;
+
+myCar.Drive();
+```
+
+`Car` is the class. `myCar` is an object created from that class.
+
+Each object can have its own values.
+
+### Constructors
+
+A constructor initializes a new object.
+
+```csharp
+class Car
+{
+    public string Model;
+    public int Speed;
+
+    public Car(string model, int speed)
+    {
+        Model = model;
+        Speed = speed;
+    }
+}
+```
+
+Creating an object with a constructor:
+
+```csharp
+Car car = new Car("BMW M4", 120);
+```
+
+The constructor runs automatically when the object is created.
+
+### Properties
+
+Properties provide controlled access to fields.
+
+```csharp
+class Player
+{
+    public string Name { get; set; }
+    public int Health { get; set; }
+}
+```
+
+The `get` accessor reads a value. The `set` accessor changes it.
+
+An auto-property allows the compiler to create the backing storage automatically.
+
+### Encapsulation
+
+Encapsulation means protecting an object's internal data and controlling how it is accessed.
+
+```csharp
+class BankAccount
+{
+    private decimal balance;
+
+    public void Deposit(decimal amount)
+    {
+        if (amount > 0)
+        {
+            balance += amount;
+        }
+    }
+
+    public decimal GetBalance()
+    {
+        return balance;
+    }
+}
+```
+
+The `private` field cannot be accessed directly from outside the class.
+
+The public method controls how the balance changes.
+
+### Inheritance
+
+Inheritance allows one class to reuse and extend another class.
+
+```csharp
+class Animal
+{
+    public void Eat()
+    {
+        Console.WriteLine("Eating...");
+    }
+}
+
+class Dog : Animal
+{
+    public void Bark()
+    {
+        Console.WriteLine("Woof!");
+    }
+}
+```
+
+A Dog object can use both `Eat()` and `Bark()`.
+
+### Polymorphism
+
+Polymorphism allows objects of different classes to be treated through a common base type.
+
+```csharp
+class Animal
+{
+    public virtual void MakeSound()
+    {
+        Console.WriteLine("Some sound");
+    }
+}
+
+class Dog : Animal
+{
+    public override void MakeSound()
+    {
+        Console.WriteLine("Woof!");
+    }
+}
+
+class Cat : Animal
+{
+    public override void MakeSound()
+    {
+        Console.WriteLine("Meow!");
+    }
+}
+```
+
+The `virtual` keyword allows a derived class to replace a method's behavior. The `override` keyword provides the replacement.
+
+## 10. Interfaces and Abstract Classes
+
+An interface defines a contract that a class must implement.
+
+```csharp
+interface IDriveable
+{
+    void Drive();
+}
+
+class Car : IDriveable
+{
+    public void Drive()
+    {
+        Console.WriteLine("Car is driving.");
+    }
+}
+```
+
+An abstract class cannot be instantiated directly. It can contain both implemented and abstract methods.
+
+```csharp
+abstract class Shape
+{
+    public abstract double GetArea();
+}
+```
+
+A derived class must implement the abstract method.
+
+Interfaces are useful when unrelated classes need to share the same behavior contract. Abstract classes are useful when related classes share common state or implementation.
+
+## 11. Collections
+
+Collections store groups of objects. Unlike arrays, many collections can grow or shrink dynamically.
+
+### List
+
+A List stores elements in an ordered collection.
+
+```csharp
+List<string> names = new List<string>();
+
+names.Add("Alex");
+names.Add("Peter");
+names.Add("Stan");
+
+names.Remove("Peter");
+
+foreach (string name in names)
+{
+    Console.WriteLine(name);
+}
+```
+
+### Dictionary
+
+A Dictionary stores key-value pairs.
+
+```csharp
+Dictionary<string, int> ages = new Dictionary<string, int>();
+
+ages["Alex"] = 20;
+ages["Peter"] = 25;
+
+Console.WriteLine(ages["Alex"]);
+```
+
+Each key must be unique.
+
+### Queue
+
+A Queue follows the FIFO principle: First In, First Out.
+
+```csharp
+Queue<string> queue = new Queue<string>();
+
+queue.Enqueue("First");
+queue.Enqueue("Second");
+
+Console.WriteLine(queue.Dequeue());
+```
+
+The first element added is the first element removed.
+
+### Stack
+
+A Stack follows the LIFO principle: Last In, First Out.
+
+```csharp
+Stack<int> numbers = new Stack<int>();
+
+numbers.Push(10);
+numbers.Push(20);
+
+Console.WriteLine(numbers.Pop());
+```
+
+The last element added is the first element removed.
+
+## 12. Exception Handling
+
+Exceptions represent errors that happen while a program runs.
+
+C# uses try, catch, and finally to handle exceptions.
+
+```csharp
+try
+{
+    int number = int.Parse("abc");
+}
+catch (FormatException)
+{
+    Console.WriteLine("Invalid number format.");
+}
+finally
+{
+    Console.WriteLine("Finished.");
+}
+```
+
+The try block contains code that may fail.
+
+The catch block handles a matching exception.
+
+The finally block executes whether an exception occurred or not.
+
+A programmer can throw an exception manually:
+
+```csharp
+if (age < 0)
+{
+    throw new ArgumentOutOfRangeException(nameof(age));
+}
+```
+
+Exceptions should be used for exceptional situations, not as a replacement for normal program flow.
+
+## 13. Strings
+
+A string is a sequence of characters.
+
+Strings in C# are immutable. This means that changing a string creates a new string instead of modifying the existing one.
+
+```csharp
+string firstName = "Stan";
+string lastName = "islav";
+
+string fullName = firstName + lastName;
+```
+
+String interpolation makes it easier to insert variables into text:
+
+```csharp
+string name = "Alex";
+int age = 20;
+
+Console.WriteLine($"My name is {name} and I am {age}.");
+```
+
+Useful string methods include:
+
+- `ToUpper()`: Converts text to uppercase.
+- `ToLower()`: Converts text to lowercase.
+- `Contains()`: Checks whether text contains another string.
+- `Replace()`: Replaces part of a string.
+- `Substring()`: Extracts part of a string.
+- `Trim()`: Removes whitespace at the beginning and end.
+
+For repeated string modifications, `StringBuilder` can be more efficient:
+
+```csharp
+using System.Text;
+
+StringBuilder builder = new StringBuilder();
+
+builder.Append("Hello");
+builder.Append(" world");
+
+Console.WriteLine(builder.ToString());
+```
+
+## 14. File Handling
+
+C# can read and write files using classes from `System.IO`.
+
+Writing text:
+
+```csharp
+File.WriteAllText("data.txt", "Hello from C#!");
+```
+
+Reading text:
+
+```csharp
+string content = File.ReadAllText("data.txt");
+
+Console.WriteLine(content);
+```
+
+Appending text:
+
+```csharp
+File.AppendAllText("data.txt", "\nAnother line.");
+```
+
+Reading all lines:
+
+```csharp
+string[] lines = File.ReadAllLines("data.txt");
+```
+
+File operations can fail if a file does not exist or the program lacks permission. Such operations should be handled carefully.
+
+## 15. LINQ
+
+LINQ stands for Language Integrated Query.
+
+It allows programmers to filter, sort, group, and transform collections.
+
+```csharp
+int[] numbers = { 1, 2, 3, 4, 5, 6 };
+
+var evenNumbers = numbers.Where(n => n % 2 == 0);
+
+foreach (int number in evenNumbers)
+{
+    Console.WriteLine(number);
+}
+```
+
+Other common LINQ methods include:
+
+- `Select()`: Transforms elements.
+- `Where()`: Filters elements.
+- `OrderBy()`: Sorts elements.
+- `FirstOrDefault()`: Returns the first matching element or a default value.
+- `Count()`: Counts elements.
+- `Sum()`: Calculates the sum.
+
+LINQ supports both method syntax and query syntax.
+
+## 16. Generics
+
+Generics allow classes and methods to work with different types while preserving type safety.
+
+```csharp
+class Box<T>
+{
+    public T Value { get; set; }
+}
+```
+
+Usage:
+
+```csharp
+Box<int> numberBox = new Box<int>();
+numberBox.Value = 42;
+
+Box<string> textBox = new Box<string>();
+textBox.Value = "Hello";
+```
+
+The type parameter `T` is replaced with the actual type when the generic class is used.
+
+Generics are widely used in collections such as `List<T>` and `Dictionary<TKey, TValue>`.
+
+## 17. Value Types and Reference Types
+
+C# has two broad categories of types.
+
+Value types store their values directly. Examples include `int`, `double`, `bool`, and structs.
+
+Reference types store references to objects. Examples include classes, arrays, delegates, and strings.
+
+Example:
+
+```csharp
+int a = 10;
+int b = a;
+
+b = 20;
+
+Console.WriteLine(a); // 10
+```
+
+Changing `b` does not change `a`.
+
+With reference types, two variables can refer to the same object:
+
+```csharp
+class Player
+{
+    public int Health;
+}
+
+Player player1 = new Player();
+player1.Health = 100;
+
+Player player2 = player1;
+player2.Health = 50;
+
+Console.WriteLine(player1.Health); // 50
+```
+
+Both variables refer to the same Player object.
+
+## 18. Async and Await
+
+Asynchronous programming allows a program to perform operations without blocking the current execution thread while waiting for certain tasks.
+
+It is useful for network requests, file operations, and other I/O tasks.
+
+```csharp
+static async Task Main()
+{
+    await Task.Delay(1000);
+
+    Console.WriteLine("One second passed.");
+}
+```
+
+The `async` keyword marks an asynchronous method.
+
+The `await` keyword waits for an asynchronous operation to complete without blocking the thread in the usual synchronous way.
+
+A method often returns `Task` or `Task<T>` when it is asynchronous.
+
+## 19. Delegates and Events
+
+A delegate is a type that represents references to methods with a compatible signature.
+
+```csharp
+delegate void MessageHandler(string message);
+
+static void ShowMessage(string message)
+{
+    Console.WriteLine(message);
+}
+
+MessageHandler handler = ShowMessage;
+handler("Hello!");
+```
+
+Events provide a way for objects to notify other objects when something happens.
+
+```csharp
+class Button
+{
+    public event Action Clicked;
+
+    public void Click()
+    {
+        Clicked?.Invoke();
+    }
+}
+```
+
+An event subscriber can react when the button is clicked.
+
+## 20. Memory Management and Garbage Collection
+
+C# uses automatic memory management through the .NET garbage collector.
+
+Objects created on the managed heap are monitored by the garbage collector. When an object is no longer reachable, its memory may be reclaimed.
+
+Programmers usually do not need to manually free ordinary managed objects.
+
+However, resources such as files, network connections, and database connections should be disposed of when they are no longer needed.
+
+The `using` statement helps dispose of objects automatically:
+
+```csharp
+using (StreamWriter writer = new StreamWriter("log.txt"))
+{
+    writer.WriteLine("Application started.");
+}
+```
+
+The writer is disposed when the using block ends.
+
+## 21. Namespaces and Access Modifiers
+
+Namespaces organize related types and help prevent naming conflicts.
+
+```csharp
+namespace MyApplication.Models
+{
+    class Player
+    {
+        public string Name { get; set; }
+    }
+}
+```
+
+Common access modifiers include:
+
+- `public`: Accessible wherever the containing type is accessible.
+- `private`: Accessible only within the containing type.
+- `protected`: Accessible within the containing type and derived types.
+- `internal`: Accessible within the same assembly.
+- `protected internal`: Accessible within the same assembly or derived types.
+- `private protected`: Accessible within the containing type or derived types in the same assembly.
+
+Using access modifiers correctly helps create maintainable and secure code.
+
+## 22. Common C# Errors
+
+### Syntax errors
+
+Syntax errors happen when code does not follow the language rules.
+
+Example:
+
+```csharp
+Console.WriteLine("Hello")
+```
+
+This statement is missing a semicolon.
+
+### NullReferenceException
+
+This exception happens when code tries to access a member through a null reference.
+
+```csharp
+string name = null;
+Console.WriteLine(name.Length);
+```
+
+A safer approach is to check for null:
+
+```csharp
+if (name != null)
+{
+    Console.WriteLine(name.Length);
+}
+```
+
+### IndexOutOfRangeException
+
+This happens when code accesses an invalid array index.
+
+### FormatException
+
+This can happen when converting text into a number using an invalid format.
+
+A safer approach is `int.TryParse()`:
+
+```csharp
+Console.WriteLine("Enter a number:");
+
+string input = Console.ReadLine();
+
+if (int.TryParse(input, out int number))
+{
+    Console.WriteLine($"You entered {number}.");
+}
+else
+{
+    Console.WriteLine("Invalid input.");
+}
+```
+
+## 23. Good Programming Practices
+
+Good C# code should be readable, reliable, and easy to maintain.
+
+Important practices include:
+
+1. Use meaningful variable and method names.
+2. Keep methods focused on one task.
+3. Avoid repeating code unnecessarily.
+4. Use appropriate data types.
+5. Handle errors carefully.
+6. Validate input from users.
+7. Use access modifiers to protect internal data.
+8. Add comments when they explain something important.
+9. Keep classes focused on clear responsibilities.
+10. Test code with normal and unusual inputs.
+
+C# convention usually uses PascalCase for class, method, and public property names.
+
+Local variables and parameters usually use camelCase.
+
+Example:
+
+```csharp
+class PlayerController
+{
+    public int Health { get; set; }
+
+    public void TakeDamage(int damageAmount)
+    {
+        Health -= damageAmount;
+    }
+}
+```
+
+## 24. Conclusion
+
+C# is a versatile programming language with features for small scripts, complex applications, games, web services, and enterprise systems.
+
+Learning C# starts with variables, data types, operators, conditions, and loops. After mastering these concepts, programmers can learn methods, arrays, classes, objects, inheritance, interfaces, collections, and exception handling.
+
+More advanced features include LINQ, generics, asynchronous programming, delegates, events, and memory management.
+
+The best way to learn C# is to combine theory with practical projects. Building console applications, small games, APIs, and desktop programs helps programmers understand how individual language features work together.
+
+C# is part of the larger .NET ecosystem. Understanding both the language and its ecosystem gives programmers the ability to build many different types of software.
