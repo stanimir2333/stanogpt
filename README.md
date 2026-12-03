@@ -75,6 +75,7 @@ python chat.py other.pth  # or any other checkpoint
 python corpus.py                 # Simple Wikipedia dump (CC BY-SA 4.0) + TinyStories (CDLA)
 python corpus.py --books 30      # add Project Gutenberg public-domain books when it is up
 python corpus.py --repair        # re-clean + dedupe the existing input.txt
+python essays.py                 # append ~20 MB of public-domain essays (no stories)
 ```
 
 English only, no paywalled or ToS-hostile scraping. Original corpus is backed up
