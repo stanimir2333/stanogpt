@@ -2,29 +2,28 @@
 
 **A tiny language model built from scratch using Python and PyTorch.**
 
-StanoGPT is an experimental, character-level Transformer language model. Its goal is to learn text patterns and generate text based on its training data.
-
-This project is built for learning about AI, neural networks, and Large Language Models.
+StanoGPT is an experimental, byte-level Transformer language model. Its goal is to learn text patterns and generate text based on its training data.
 
 ## ✨ Features
 
-- Custom Transformer architecture.
-- Built with Python and PyTorch.
-- Character-level tokenization.
-- GPU acceleration with CUDA when available.
-- Train using your own text dataset.
-- Generate text through an interactive chat interface.
-- Small model with approximately 3 million parameters.
-- Experimental Android support through Termux.
+- Custom Transformer architecture with tied input/output embeddings.
+- Byte-level BPE tokenizer (~3 characters per token instead of 1).
+- KV-cached generation: one token per forward pass.
+- GPU acceleration with CUDA, bf16 autocast and TF32.
+- Train on your own text dataset.
+- Resumable training with validation tracking.
+- Small model (~5.9M parameters), runs on a 4 GB laptop GPU.
 
 ## 📂 Project Structure
 
 ```text
 StanoGPT/
+├── model.py         # Shared architecture + checkpoint helpers
+├── prep.py          # Builds tokenizer.json, train.bin, val.bin
+├── train.py         # Training script
 ├── chat.py          # Chat interface
-├── train.py         # Model training script
-├── gpu.py           # GPU-related utilities
-├── input.txt        # Training dataset
+├── datasetpull.py   # Optional: parquet -> plain text corpus
+├── input.txt        # Training dataset (plain text)
 ├── stanogpt.pth     # Trained model checkpoint
 ├── .gitignore
 └── README.md
@@ -34,28 +33,23 @@ StanoGPT/
 
 - Python 3.10 or newer
 - PyTorch
-- Git
-- NVIDIA GPU (optional)
+- `numpy`, `tokenizers`, `pandas`, `pyarrow` (last two only for `datasetpull.py`)
 
-A GPU is recommended for faster training, but CPU execution is also possible.
+A GPU is recommended, but CPU training works too (much slower).
 
 ## 📥 Installation
-
-### 1. Clone the repository
 
 ```bash
 git clone https://github.com/stanimir2333/stanogpt
 cd stanogpt
 ```
 
-
-### 2. Create a virtual environment
-
 **Windows:**
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
+pip install torch numpy tokenizers
 ```
 
 **Linux:**
@@ -63,109 +57,111 @@ python -m venv .venv
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+pip install torch numpy tokenizers
 ```
 
-### 3. Install PyTorch
-
-```bash
-pip install torch
-```
-
-For NVIDIA GPU acceleration, install a PyTorch build compatible with your CUDA setup. See the official installation guide:
-
-https://pytorch.org/get-started/locally/
+For NVIDIA GPU builds see https://pytorch.org/get-started/locally/
 
 ## 🚀 Running StanoGPT
 
-To start the chatbot:
-
 ```bash
-python chat.py
+python chat.py            # loads stanogpt.pth
+python chat.py other.pth  # or any other checkpoint
 ```
 
-The program loads the trained model from `stanogpt.pth`.
+## 📚 Building a free corpus
 
-Make sure the checkpoint exists in the project directory.
+```bash
+python corpus.py                 # Simple Wikipedia dump (CC BY-SA 4.0) + TinyStories (CDLA)
+python corpus.py --books 30      # add Project Gutenberg public-domain books when it is up
+python corpus.py --repair        # re-clean + dedupe the existing input.txt
+```
+
+English only, no paywalled or ToS-hostile scraping. Original corpus is backed up
+to `input.original.txt`; licences recorded in `data_sources.md`.
 
 ## 🧠 Training Your Own Model
 
-StanoGPT can learn from your own text.
-
-1. Open `input.txt`.
-2. Add your training material.
-3. Save the file.
-4. Run the training script:
+Two steps. Tokenize first, then train:
 
 ```bash
-python train.py
+python prep.py     # tokenizer.json + train.bin + val.bin
+python train.py    # stanogpt.pth
 ```
 
-The training script creates a new model checkpoint.
+`prep.py` reports chars/token and how many times smaller the token count is
+versus the old character-level pipeline. Re-run it whenever `input.txt` changes.
 
-**Important:** The current training script initializes a new model. Running it again starts training from scratch rather than continuing the previous training.
+`train.py` flags:
 
-The tokenizer is built from the dataset. If you add new characters, the model must be trained again with the updated vocabulary.
+| Flag | Default | Meaning |
+|---|---|---|
+| `--batch-size` | 48 | sequences per step |
+| `--grad-accum` | 1 | gradient accumulation steps |
+| `--max-iters` | 15000 | total optimiser steps |
+| `--lr` | 3e-4 | peak learning rate (warmup + cosine decay) |
+| `--eval-interval` | 250 | steps between validation runs |
+| `--time-budget` | 0 | stop after N seconds (0 = unlimited) |
+| `--resume` | off | continue from `--ckpt`, restoring optimiser state |
+| `--ckpt` | stanogpt.pth | output/resume checkpoint |
+| `--n-embd / --n-head / --n-layer / --block-size / --dropout` | see below | architecture overrides |
+
+```bash
+python train.py --resume
+python train.py --max-iters 3000 --time-budget 900 --ckpt run2.pth
+```
 
 ## ⚙️ Model Configuration
 
-The Transformer architecture uses several important parameters:
+Defaults live in `model.py` (`GPTConfig`) and are saved into every checkpoint, so
+`chat.py` always rebuilds the exact architecture the weights were trained with.
 
-| Parameter | Description |
+| Parameter | Value |
 |---|---|
-| `n_embd` | Embedding dimension |
-| `n_head` | Number of attention heads |
-| `n_layer` | Number of Transformer layers |
-| `block_size` | Maximum context length |
-| `batch_size` | Number of training samples per batch |
-| `learning_rate` | Training learning rate |
-| `max_iters` | Number of training iterations |
-| `dropout` | Regularization |
+| `n_embd` | 256 |
+| `n_head` | 8 (head size 32) |
+| `n_layer` | 6 |
+| `block_size` | 512 |
+| `dropout` | 0.05 |
+| `vocab_size` | 4096 (BPE) |
 
-**Important:** `n_embd` must be divisible by `n_head`.
+`n_embd` must be divisible by `n_head`. Change either in `model.py`, retrain, and
+`chat.py` follows automatically.
 
-Changing the architecture requires training a compatible checkpoint.
+## 🗂️ Optional: building a corpus from parquet
+
+```bash
+python datasetpull.py train-00000-of-00001.parquet
+python prep.py --data natural-questions.txt
+```
+
+Deduplicates questions and caps answer length. Refuses to overwrite `input.txt`
+unless you pass `--force`.
 
 ## 📱 Android Support
 
-Running StanoGPT on Android through Termux is VERY experimental.
-
-The intended setup is:
-
-- Termux
-- Python
-- A compatible PyTorch installation
-- The StanoGPT source code and checkpoint
-
-Android support is not guaranteed yet. CPU inference may be slower than on a desktop.
+Running StanoGPT on Android through Termux is VERY experimental. CPU inference
+works but is slow; `tokenizers` needs a wheel for your ABI.
 
 ## ⚠️ Limitations
 
-StanoGPT is a very small experimental language model.
-
-- It has approximately 3 million parameters.
-- It uses character-level tokenization.
-- Its knowledge depends on its training dataset.
-- It may produce incorrect or meaningless text.
-- It is not comparable to modern large language models.
-- It does not have internet access or built-in real-time knowledge.
-
-This project is mainly an educational experiment.
+- ~5.9M parameters, byte-level BPE tokenizer.
+- Knowledge is limited to the training corpus.
+- Output may be incorrect or meaningless.
+- Not comparable to modern large language models.
 
 ## 🛠️ Technologies
 
 - Python
 - PyTorch
 - Transformer architecture
+- HuggingFace `tokenizers` (BPE)
 - CUDA (optional)
-- Git
 
 ## 📜 License
 
-Add your chosen open-source license here. For example, MIT.
+peter
 
 ## ❤️ About
 
 StanoGPT is a personal AI experiment created to explore how language models work.
-
-The project is developed from scratch for educational purposes.
-

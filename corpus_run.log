@@ -1,0 +1,16 @@
+Base corpus: 92.5M chars (appending)
+
+Simple English Wikipedia dump
+  streaming simplewiki-latest-pages-articles.xml.bz2
+         8 MB read |  2282 articles | 9.2M chars kept        15 MB read |  4071 articles | 14.8M chars kept
+  ok wikipedia: 8197 articles, 25.0M chars (24 MB read) (56s)
+
+TinyStories
+  ok tinystories: 9.8M chars
+
+New text   : 34.8M chars (5.83M words)
+input.txt  : 127.4M chars, 750,428 lines
+Backup     : input.original.txt
+Licences   : data_sources.md
+
+Next:  python prep.py    (re-tokenize, then python train.py)

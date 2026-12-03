@@ -1,267 +1,291 @@
+"""Train StanoGPT on the token binaries produced by prep.py.
+
+    python prep.py      # once, builds train.bin / val.bin + tokenizer.json
+    python train.py     # writes stanogpt.pth
+
+Resume / tuning:
+    python train.py --resume
+    python train.py --max-iters 3000 --time-budget 600
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import sys
 import time
-import torch
-import torch.nn as nn
-from torch.nn import functional as F
 from pathlib import Path
 
-# Hardware
-device = "cuda" if torch.cuda.is_available() else "cpu"
-use_amp = device == "cuda"
-print(f"Training on {device} (AMP: {use_amp})")
+import numpy as np
+import torch
 
-# File paths
+from model import GPTConfig, StanoGPT, load_checkpoint, param_groups, save_checkpoint
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 BASE_DIR = Path(__file__).resolve().parent
-DATA_PATH = BASE_DIR / "input.txt"
-CHECKPOINT_PATH = BASE_DIR / "stanogpt.pth"
-
-# Load data
-with open(DATA_PATH, "r", encoding="utf-8") as f:
-    text = f.read()
-
-if len(text) < 200:
-    raise ValueError("input.txt is too small!")
-
-# Character tokenizer
-chars = sorted(set(text))
-vocab_size = len(chars)
-
-stoi = {ch: i for i, ch in enumerate(chars)}
-itos = {i: ch for ch, i in stoi.items()}
 
 
-def encode(s):
-    return [stoi[c] for c in s if c in stoi]
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Train StanoGPT")
+    p.add_argument("--data-dir", default=str(BASE_DIR))
+    p.add_argument("--ckpt", default=str(BASE_DIR / "stanogpt.pth"))
+    p.add_argument("--tokenizer", default=None, help="defaults to <data-dir>/tokenizer.json")
+    p.add_argument("--resume", action="store_true", help="continue from --ckpt")
+
+    # Architecture (defaults come from the checkpoint when resuming)
+    p.add_argument("--n-embd", type=int, default=None)
+    p.add_argument("--n-head", type=int, default=None)
+    p.add_argument("--n-layer", type=int, default=None)
+    p.add_argument("--block-size", type=int, default=None)
+    p.add_argument("--dropout", type=float, default=None)
+
+    # Optimisation
+    p.add_argument("--batch-size", type=int, default=48)
+    p.add_argument("--grad-accum", type=int, default=1)
+    p.add_argument("--max-iters", type=int, default=15000)
+    p.add_argument("--lr", type=float, default=3e-4)
+    p.add_argument("--min-lr-ratio", type=float, default=0.1)
+    p.add_argument("--warmup", type=int, default=200)
+    p.add_argument("--weight-decay", type=float, default=0.1)
+    p.add_argument("--grad-clip", type=float, default=1.0)
+    p.add_argument("--eval-interval", type=int, default=250)
+    p.add_argument("--eval-iters", type=int, default=20)
+    p.add_argument("--seed", type=int, default=1337)
+    p.add_argument("--time-budget", type=float, default=0.0,
+                   help="stop after this many seconds (0 = no limit)")
+    p.add_argument("--no-sample", action="store_true", help="skip the sample text at the end")
+    return p.parse_args()
 
 
-def decode(ids):
-    return "".join(itos[int(i)] for i in ids)
+def lr_at(step: int, total: int, base_lr: float, warmup: int, min_ratio: float) -> float:
+    if warmup > 0 and step < warmup:
+        return base_lr * (step + 1) / warmup
+    progress = (step - warmup) / max(total - warmup, 1)
+    progress = min(max(progress, 0.0), 1.0)
+    coeff = 0.5 * (1.0 + math.cos(math.pi * progress))
+    return base_lr * (min_ratio + (1.0 - min_ratio) * coeff)
 
 
-data = torch.tensor(encode(text), dtype=torch.long)
+def main() -> None:
+    args = parse_args()
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
 
-# Train / validation split
-split = int(0.9 * len(data))
-train_data = data[:split]
-val_data = data[split:]
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device.type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+        torch.set_float32_matmul_precision("high")
+        amp_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    else:
+        amp_dtype = torch.float32
 
-# Model & training settings
-batch_size = 16
-grad_accum_steps = 1
-block_size = 512
-max_iters = 15000
-eval_interval = 500
-learning_rate = 2e-4
+    use_amp = device.type == "cuda"
+    use_scaler = use_amp and amp_dtype == torch.float16
+    print(f"Training on {device} | AMP {amp_dtype} | scaler {use_scaler}")
 
-n_embd = 208
-n_head = 8
-n_layer = 6
-dropout = 0.1
+    # ------------------------------------------------------------------ data
+    data_dir = Path(args.data_dir)
+    train_path, val_path = data_dir / "train.bin", data_dir / "val.bin"
+    for path in (train_path, val_path):
+        if not path.exists():
+            raise SystemExit(f"{path.name} missing. Run:  python prep.py")
 
-assert n_embd % n_head == 0
+    train_data = np.memmap(train_path, dtype=np.uint16, mode="r")
+    val_data = np.memmap(val_path, dtype=np.uint16, mode="r")
 
+    tokenizer_path = Path(args.tokenizer) if args.tokenizer else data_dir / "tokenizer.json"
+    if not tokenizer_path.exists():
+        raise SystemExit(f"{tokenizer_path} missing. Run:  python prep.py")
+    tokenizer_json = tokenizer_path.read_text(encoding="utf-8")
 
-def get_batch(source):
-    if len(source) <= block_size:
-        raise ValueError("Training data is too short!")
+    from tokenizers import Tokenizer
 
-    ix = torch.randint(
-        len(source) - block_size,
-        (batch_size,)
-    )
+    tokenizer = Tokenizer.from_str(tokenizer_json)
+    vocab_size = tokenizer.get_vocab_size()
 
-    x = torch.stack([source[i:i + block_size] for i in ix])
-    y = torch.stack([source[i + 1:i + block_size + 1] for i in ix])
+    # ----------------------------------------------------------------- model
+    ckpt_path = Path(args.ckpt)
+    resume_ckpt = None
 
-    return x.to(device, non_blocking=True), y.to(device, non_blocking=True)
-
-
-class MultiHeadAttention(nn.Module):
-    def __init__(self):
-        super().__init__()
-
-        head_size = n_embd // n_head
-
-        self.n_head = n_head
-        self.head_size = head_size
-
-        self.qkv = nn.Linear(n_embd, 3 * n_embd, bias=False)
-        self.proj = nn.Linear(n_embd, n_embd)
-        self.dropout = nn.Dropout(dropout)
-
-    def forward(self, x):
-        B, T, C = x.shape
-
-        qkv = self.qkv(x)
-        qkv = qkv.view(B, T, 3, self.n_head, self.head_size)
-        qkv = qkv.permute(2, 0, 3, 1, 4)
-        q, k, v = qkv.unbind(0)
-
-        out = F.scaled_dot_product_attention(
-            q,
-            k,
-            v,
-            dropout_p=dropout if self.training else 0.0,
-            is_causal=True
-        )
-
-        out = out.transpose(1, 2).contiguous().view(B, T, C)
-        out = self.proj(out)
-
-        return self.dropout(out)
-
-
-class FeedForward(nn.Module):
-    def __init__(self):
-        super().__init__()
-
-        self.net = nn.Sequential(
-            nn.Linear(n_embd, 4 * n_embd),
-            nn.ReLU(),
-            nn.Linear(4 * n_embd, n_embd),
-            nn.Dropout(dropout)
-        )
-
-    def forward(self, x):
-        return self.net(x)
-
-
-class Block(nn.Module):
-    def __init__(self):
-        super().__init__()
-
-        self.attention = MultiHeadAttention()
-        self.feed_forward = FeedForward()
-
-        self.ln1 = nn.LayerNorm(n_embd)
-        self.ln2 = nn.LayerNorm(n_embd)
-
-    def forward(self, x):
-        x = x + self.attention(self.ln1(x))
-        x = x + self.feed_forward(self.ln2(x))
-        return x
-
-
-class StanoGPT(nn.Module):
-    def __init__(self):
-        super().__init__()
-
-        self.token_embedding = nn.Embedding(vocab_size, n_embd)
-        self.position_embedding = nn.Embedding(block_size, n_embd)
-
-        self.blocks = nn.Sequential(
-            *[Block() for _ in range(n_layer)]
-        )
-
-        self.ln = nn.LayerNorm(n_embd)
-        self.lm_head = nn.Linear(n_embd, vocab_size)
-
-    def forward(self, idx, targets=None):
-        B, T = idx.shape
-
-        tok = self.token_embedding(idx)
-        pos = self.position_embedding(torch.arange(T, device=idx.device))
-
-        x = tok + pos
-        x = self.blocks(x)
-        x = self.ln(x)
-
-        logits = self.lm_head(x)
-        loss = None
-
-        if targets is not None:
-            loss = F.cross_entropy(
-                logits.reshape(-1, vocab_size),
-                targets.reshape(-1)
+    if args.resume:
+        resume_ckpt = load_checkpoint(ckpt_path)
+        if "tokenizer" not in resume_ckpt:
+            raise SystemExit(
+                "Checkpoint is the old character-level model; cannot resume with BPE.\n"
+                "Train a fresh model instead (drop --resume)."
             )
 
-        return logits, loss
+    arch_overridden = any(
+        v is not None
+        for v in (args.n_embd, args.n_head, args.n_layer, args.block_size, args.dropout)
+    )
 
-    @torch.inference_mode()
-    def generate(self, idx, max_new_tokens):
-        for _ in range(max_new_tokens):
-            idx_cond = idx[:, -block_size:]
+    if resume_ckpt is not None and not arch_overridden:
+        cfg = GPTConfig.from_dict(resume_ckpt["config"])
+        cfg.vocab_size = vocab_size
+    else:
+        defaults = GPTConfig()
+        cfg = GPTConfig(
+            vocab_size=vocab_size,
+            n_embd=args.n_embd if args.n_embd is not None else defaults.n_embd,
+            n_head=args.n_head if args.n_head is not None else defaults.n_head,
+            n_layer=args.n_layer if args.n_layer is not None else defaults.n_layer,
+            block_size=args.block_size if args.block_size is not None else defaults.block_size,
+            dropout=args.dropout if args.dropout is not None else defaults.dropout,
+        )
 
-            with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
-                logits, _ = self(idx_cond)
+    model = StanoGPT(cfg).to(device)
+    tokens_per_step = args.batch_size * args.grad_accum * cfg.block_size
+    print(
+        f"Config: embd {cfg.n_embd} | heads {cfg.n_head} (head {cfg.head_size}) | "
+        f"layers {cfg.n_layer} | block {cfg.block_size} | vocab {cfg.vocab_size} | "
+        f"dropout {cfg.dropout}"
+    )
+    print(f"Parameters: {model.num_params():,}")
+    print(
+        f"Data: {train_data.size:,} train / {val_data.size:,} val tokens | "
+        f"{tokens_per_step:,} tokens/step | "
+        f"{train_data.size / tokens_per_step:,.0f} steps/epoch"
+    )
 
-            logits = logits[:, -1, :].float()
-            probs = F.softmax(logits, dim=-1)
-            next_token = torch.multinomial(probs, 1)
+    optimizer = torch.optim.AdamW(
+        param_groups(model, args.weight_decay),
+        lr=args.lr,
+        betas=(0.9, 0.95),
+        fused=device.type == "cuda",
+    )
+    scaler = torch.amp.GradScaler("cuda", enabled=use_scaler)
 
-            idx = torch.cat((idx, next_token), dim=1)
+    start_step = 0
+    best_val = float("inf")
 
-        return idx
+    if resume_ckpt is not None:
+        model.load_state_dict(resume_ckpt["model"], strict=True)
+        if "optimizer" in resume_ckpt:
+            try:
+                optimizer.load_state_dict(resume_ckpt["optimizer"])
+            except (ValueError, KeyError):
+                print("Optimizer state incompatible; starting optimiser fresh.")
+        start_step = int(resume_ckpt.get("step", 0))
+        best_val = float(resume_ckpt.get("best_val") or resume_ckpt.get("val_loss") or "inf")
+        print(f"Resumed from step {start_step} (best val {best_val:.4f})")
+
+    # --------------------------------------------------------------- batches
+    block = cfg.block_size
+    rng = np.random.default_rng(args.seed)
+
+    def get_batch(data, source_rng=None):
+        source_rng = source_rng or rng
+        hi = len(data) - block - 1
+        if hi <= 0:
+            raise SystemExit("Dataset too small for this block size")
+        ix = source_rng.integers(0, hi, size=args.batch_size)
+        x = np.stack([data[i : i + block] for i in ix]).astype(np.int64)
+        y = np.stack([data[i + 1 : i + 1 + block] for i in ix]).astype(np.int64)
+        return (
+            torch.from_numpy(x).to(device, non_blocking=True),
+            torch.from_numpy(y).to(device, non_blocking=True),
+        )
+
+    eval_rng = np.random.default_rng(args.seed + 1)
+    eval_batches = [get_batch(val_data, eval_rng) for _ in range(args.eval_iters)]
+
+    @torch.no_grad()
+    def evaluate() -> float:
+        model.eval()
+        total = 0.0
+        for xb, yb in eval_batches:
+            with torch.autocast(device.type, dtype=amp_dtype, enabled=use_amp):
+                _, loss, _ = model(xb, yb)
+            total += loss.item()
+        model.train()
+        return total / len(eval_batches)
+
+    # ----------------------------------------------------------------- train
+    model.train()
+    t_start = time.time()
+    tokens_seen = 0
+    step = start_step
+    train_loss = float("nan")
+
+    for step in range(start_step, args.max_iters):
+        lr = lr_at(step, args.max_iters, args.lr, args.warmup, args.min_lr_ratio)
+        for group in optimizer.param_groups:
+            group["lr"] = lr
+
+        optimizer.zero_grad(set_to_none=True)
+
+        for _ in range(args.grad_accum):
+            xb, yb = get_batch(train_data)
+            with torch.autocast(device.type, dtype=amp_dtype, enabled=use_amp):
+                _, loss, _ = model(xb, yb)
+                scaled = loss / args.grad_accum
+            scaler.scale(scaled).backward()
+            tokens_seen += xb.numel()
+
+        if args.grad_clip > 0:
+            scaler.unscale_(optimizer)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), args.grad_clip)
+
+        scaler.step(optimizer)
+        scaler.update()
+        train_loss = loss.item()
+
+        if (step + 1) % args.eval_interval == 0 or step == start_step:
+            val_loss = evaluate()
+            elapsed = time.time() - t_start
+            steps_done = step + 1 - start_step
+            ms_step = elapsed / max(steps_done, 1) * 1000
+            tok_s = tokens_seen / max(elapsed, 1e-9)
+            eta = (args.max_iters - step - 1) * ms_step / 1000
+            print(
+                f"step {step+1:6d} | train {train_loss:.4f} | val {val_loss:.4f} | "
+                f"lr {lr:.2e} | {ms_step:.0f} ms/step | {tok_s:,.0f} tok/s | "
+                f"{elapsed/60:.1f} min | eta {eta/60:.1f} min",
+                flush=True,
+            )
+
+            if val_loss < best_val:
+                best_val = val_loss
+                save_checkpoint(
+                    ckpt_path, model, tokenizer_json, step + 1,
+                    val_loss=val_loss, best_val=best_val, optimizer=optimizer,
+                )
+
+        if args.time_budget > 0 and (time.time() - t_start) >= args.time_budget:
+            print(f"Time budget {args.time_budget:.0f}s reached at step {step+1}")
+            break
+
+    total_time = time.time() - t_start
+    final_val = evaluate()
+    best_val = min(best_val, final_val)
+    save_checkpoint(
+        ckpt_path, model, tokenizer_json, step + 1,
+        val_loss=final_val, best_val=best_val, optimizer=optimizer,
+    )
+
+    steps_done = max(step + 1 - start_step, 1)
+    elapsed = max(total_time, 1e-9)
+    print("")
+    print(f"Done: {steps_done:,} steps in {total_time/60:.1f} min")
+    print(f"Throughput: {tokens_seen/elapsed:,.0f} tokens/s | {elapsed/steps_done*1000:.0f} ms/step")
+    print(f"Final val loss: {final_val:.4f} | best: {best_val:.4f}")
+    print(f"Saved: {ckpt_path}")
+
+    if not args.no_sample:
+        model.eval()
+        prompt = "The computer"
+        ids = tokenizer.encode(prompt, add_special_tokens=False).ids
+        if ids:
+            ctx = torch.tensor([ids], dtype=torch.long, device=device)
+            _, out = model.generate(ctx, 120, temperature=0.8, top_k=40)
+            print("\nSample:\n" + prompt + tokenizer.decode(out))
+
+    print("\nChat:  python chat.py")
 
 
-# Create model & optimizer
-model = StanoGPT().to(device)
-print("Parameters:", sum(p.numel() for p in model.parameters()))
-
-optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
-scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
-
-# Training
-model.train()
-start_time = time.time()
-
-for step in range(max_iters):
-    optimizer.zero_grad(set_to_none=True)
-
-    for _ in range(grad_accum_steps):
-        xb, yb = get_batch(train_data)
-
-        with torch.amp.autocast("cuda", dtype=torch.float16, enabled=use_amp):
-            _, loss = model(xb, yb)
-            scaled_loss = loss / grad_accum_steps
-
-        scaler.scale(scaled_loss).backward()
-
-    scaler.step(optimizer)
-    scaler.update()
-
-    if step % eval_interval == 0:
-        elapsed = time.time() - start_time
-        step_time = elapsed / max(step + 1, 1)
-        print(f"Step {step}: loss = {loss.item():.4f} ({step_time*1000:.1f} ms/step)")
-
-# Save checkpoint
-checkpoint = {
-    "model": model.state_dict(),
-    "stoi": stoi,
-    "itos": itos,
-    "config": {
-        "vocab_size": vocab_size,
-        "n_embd": n_embd,
-        "n_head": n_head,
-        "n_layer": n_layer,
-        "block_size": block_size,
-        "dropout": dropout,
-    }
-}
-
-torch.save(checkpoint, CHECKPOINT_PATH)
-
-# Verify checkpoint
-saved = torch.load(
-    CHECKPOINT_PATH,
-    map_location="cpu",
-    weights_only=True
-)
-
-print("\nCheckpoint verification:")
-print("Keys:", list(saved.keys()))
-print("Config:", saved["config"])
-print("Saved to:", CHECKPOINT_PATH)
-
-assert "config" in saved
-assert "model" in saved
-
-print("\nTraining complete!")
-
-# Generate sample
-model.eval()
-context = torch.zeros((1, 1), dtype=torch.long, device=device)
-result = model.generate(context, 300)
-
-print("\nGenerated text:")
-print(decode(result[0].tolist()))
+if __name__ == "__main__":
+    main()
