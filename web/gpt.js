@@ -8,13 +8,19 @@ let BPE = null;
 
 async function loadBPE() {
   if (BPE) return BPE;
-  try {
-    ({ BPE } = await import("./bpe.js"));
-  } catch (err) {
-    console.warn("bpe.js failed to load, retrying with a fresh URL:", err);
-    ({ BPE } = await import(`./bpe.js?retry=${Date.now()}`));
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const url = attempt === 0 ? "./bpe.js" : `./bpe.js?retry=${Date.now()}`;
+    try {
+      ({ BPE } = await import(url));
+      return BPE;
+    } catch (err) {
+      lastError = err;
+      console.warn(`could not load bpe.js (attempt ${attempt + 1}/3):`, err);
+      await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+    }
   }
-  return BPE;
+  throw lastError;
 }
 
 const SQRT1_2 = Math.SQRT1_2;

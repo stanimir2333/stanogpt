@@ -370,18 +370,26 @@ async function importModule(path, attempts = 3) {
 }
 
 let loadAssets, ChatSession, StanoGPT, createWebGPUModel, GPUChatSession;
-try {
-  const [gpt, webgpu] = await Promise.all([
-    importModule("./web/gpt.js"),
-    importModule("./web/webgpu.js"),
-  ]);
-  ({ loadAssets, ChatSession, StanoGPT } = gpt);
-  ({ createWebGPUModel, GPUChatSession } = webgpu);
-} catch (err) {
-  console.error("StanoGPT failed to load its modules:", err);
+const [gptResult, webgpuResult] = await Promise.allSettled([
+  importModule("./web/gpt.js"),
+  importModule("./web/webgpu.js"),
+]);
+
+if (gptResult.status === "rejected") {
+  console.error("StanoGPT failed to load gpt.js:", gptResult.reason);
   document.getElementById("status").textContent = "could not load app modules — hard refresh the page";
   document.getElementById("engine-label").textContent = "load failed";
-  throw err;
+  throw gptResult.reason;
+}
+({ loadAssets, ChatSession, StanoGPT } = gptResult.value);
+
+if (webgpuResult.status === "fulfilled") {
+  ({ createWebGPUModel, GPUChatSession } = webgpuResult.value);
+} else {
+  // The JS path does not need webgpu.js; keep working without GPU support.
+  console.warn("webgpu.js failed to load, using the JS backend:", webgpuResult.reason);
+  createWebGPUModel = async () => null;
+  GPUChatSession = class {};
 }
 
 const $ = (id) => document.getElementById(id);
