@@ -185,8 +185,10 @@ export class StanoGPT {
 
   prefill(ids) {
     this.reset();
+    // Never prefill more than the context can hold; the KV cache has BS slots.
+    const window = ids.length > this.BS - 1 ? ids.slice(-(this.BS - 1)) : ids;
     let logits = null;
-    for (const id of ids) logits = this.forward(id);
+    for (const id of window) logits = this.forward(id);
     return logits;
   }
 
@@ -254,9 +256,10 @@ export class ChatSession {
     const ids = bpe.encode(prompt);
     const seen = ids.slice();
 
+    // Keep one free slot so the next forward() does not overflow the context.
     let logits = null;
     if (ids.length) {
-      logits = model.prefill(ids.slice(-model.BS));
+      logits = model.prefill(ids.slice(-(model.BS - 1)));
     }
 
     let emitted = [];
@@ -286,7 +289,8 @@ export class ChatSession {
       }
 
       if (model.pos + 1 >= model.BS) {
-        logits = model.prefill(seen.slice(-model.BS));
+        // Slide the window: refill with the newest half so re-prefill is amortised.
+        logits = model.prefill(seen.slice(-Math.max(1, (model.BS >> 1) - 1)));
       } else {
         logits = model.forward(next);
       }
@@ -298,18 +302,23 @@ export class ChatSession {
 
 // Fetches model.json, tokenizer.json and model.bin (shared with the WebGPU path).
 export async function loadAssets(base = "web", onProgress) {
+  // no-store: on GitHub Pages the manifest is cached for 10 minutes, and a cached
+  // manifest paired with a freshly exported model.bin would misread the weights.
   const [manifest, tok] = await Promise.all([
-    fetch(`${base}/model.json`).then((r) => {
+    fetch(`${base}/model.json`, { cache: "no-store" }).then((r) => {
       if (!r.ok) throw new Error(`model.json: HTTP ${r.status}`);
       return r.json();
     }),
-    fetch(`${base}/tokenizer.json`).then((r) => {
+    fetch(`${base}/tokenizer.json`, { cache: "no-store" }).then((r) => {
       if (!r.ok) throw new Error(`tokenizer.json: HTTP ${r.status}`);
       return r.json();
     }),
   ]);
 
-  const res = await fetch(`${base}/model.bin`);
+  // Version the weights URL with the export size so a new export never reuses a
+  // stale cached copy of model.bin.
+  const version = manifest.byteLength || 0;
+  let res = await fetch(`${base}/model.bin?v=${version}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`model.bin: HTTP ${res.status} (run: python export_web.py)`);
 
   let buffer;
@@ -337,6 +346,19 @@ export async function loadAssets(base = "web", onProgress) {
   } else {
     buffer = await res.arrayBuffer();
     if (onProgress) onProgress(buffer.byteLength, buffer.byteLength);
+  }
+
+  if (version && buffer.byteLength !== version) {
+    // Fetch again past the HTTP cache before giving up.
+    res = await fetch(`${base}/model.bin?fresh=${Date.now()}`, { cache: "reload" });
+    if (!res.ok) throw new Error(`model.bin: HTTP ${res.status}`);
+    buffer = await res.arrayBuffer();
+  }
+  if (version && buffer.byteLength !== version) {
+    throw new Error(`model.bin is ${buffer.byteLength} bytes, model.json expects ${version} - re-run python export_web.py`);
+  }
+  if (buffer.byteLength % 4 !== 0) {
+    throw new Error(`model.bin is ${buffer.byteLength} bytes (not a multiple of 4) - re-run python export_web.py`);
   }
 
   const bpe = new BPE(tok);

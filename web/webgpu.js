@@ -544,9 +544,12 @@ export class GPUModel {
 
   async prefill(ids) {
     if (!ids.length) return null;
+    this.reset();
+    // Never fill every KV slot; one slot stays free for the next step().
+    const window = ids.length > this.BS - 1 ? ids.slice(-(this.BS - 1)) : ids;
     let logits = null;
-    for (let i = 0; i < ids.length - 1; i++) await this.step(ids[i], { readLogits: false });
-    logits = await this.step(ids[ids.length - 1], { readLogits: true });
+    for (let i = 0; i < window.length - 1; i++) await this.step(window[i], { readLogits: false });
+    logits = await this.step(window[window.length - 1], { readLogits: true });
     return logits;
   }
 
@@ -614,8 +617,9 @@ export class GPUChatSession {
     const ids = bpe.encode(prompt);
     const seen = ids.slice();
 
+    // Keep one free slot so the next step() does not overflow the context.
     let logits = null;
-    if (ids.length) logits = await model.prefill(ids.slice(-model.BS));
+    if (ids.length) logits = await model.prefill(ids.slice(-(model.BS - 1)));
 
     let emitted = [];
     let shown = "";
@@ -644,7 +648,8 @@ export class GPUChatSession {
       }
 
       if (model.pos + 1 >= model.BS) {
-        logits = await model.prefill(seen.slice(-model.BS));
+        // Slide the window: refill with the newest half so re-prefill is amortised.
+        logits = await model.prefill(seen.slice(-Math.max(1, (model.BS >> 1) - 1)));
       } else {
         logits = await model.step(next, { readLogits: true });
       }

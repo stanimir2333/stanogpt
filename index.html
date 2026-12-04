@@ -689,7 +689,9 @@ stopBtn.addEventListener("click", () => {
     promptBox.focus();
   } catch (err) {
     backendPill.textContent = "unavailable";
+    console.error("StanoGPT failed to load:", err);
     statusEl.textContent = `could not load model: ${err.message || err}`;
+    statusEl.title = String(err && err.stack ? err.stack : err);
   }
 })();
 </script>
