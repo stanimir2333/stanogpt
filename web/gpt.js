@@ -313,17 +313,25 @@ export async function loadAssets(base = "web", onProgress) {
   if (!res.ok) throw new Error(`model.bin: HTTP ${res.status} (run: python export_web.py)`);
 
   let buffer;
+  // Content-Length is the *encoded* size when the host serves the weights gzip/
+  // brotli-compressed (GitHub Pages does), so collect chunks and size from them.
   const total = Number(res.headers.get("Content-Length") || 0);
-  if (onProgress && res.body && total > 0) {
+  if (onProgress && res.body) {
     const reader = res.body.getReader();
-    const bytes = new Uint8Array(total);
+    const chunks = [];
     let loaded = 0;
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
-      bytes.set(value, loaded);
+      chunks.push(value);
       loaded += value.length;
-      onProgress(loaded, total);
+      onProgress(loaded, Math.max(total, loaded));
+    }
+    const bytes = new Uint8Array(loaded);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.length;
     }
     buffer = bytes.buffer;
   } else {

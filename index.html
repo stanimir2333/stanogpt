@@ -502,7 +502,9 @@ async function loadBrowserModel() {
   statusEl.textContent = "loading weights…";
   const started = performance.now();
   const assets = await loadAssets("web", (loaded, total) => {
-    if (total > 0) statusEl.textContent = `loading weights ${Math.round((loaded / total) * 100)}%`;
+    const pct = Math.min(100, Math.round((loaded / total) * 100));
+    statusEl.textContent = `loading weights ${pct}%`;
+    metaEl.textContent = `${(loaded / 1048576).toFixed(1)} / ${(total ? Math.max(total, loaded) / 1048576 : 0).toFixed(1)} MiB`;
   });
   const { manifest, bpe, buffer } = assets;
 
