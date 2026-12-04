@@ -3,28 +3,49 @@
 // KV-cached causal attention) but every matmul,LayerNorm and attention head
 // runs as a compute shader, so the logits stay on the GPU until sampling.
 
+// Firefox's WebGPU implementation can hang while requesting an adapter or a
+// device (blocklisted drivers, wedged GPU process, ...). Never let that leave
+// the page stuck on "loading": time-box every GPU call and fall back to JS.
+const GPU_ADAPTER_TIMEOUT = 5000;
+const GPU_DEVICE_TIMEOUT = 6000;
+const GPU_INIT_TIMEOUT = 15000;
+const GPU_SELFTEST_TIMEOUT = 20000;
+const GPU_READBACK_TIMEOUT = 20000;
+
+function withTimeout(promise, ms, label) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms} ms`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 export async function createWebGPUModel(manifest, buffer) {
   if (typeof navigator === "undefined" || !navigator.gpu) return null;
-  let adapter;
+  let device = null;
   try {
-    adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
-  } catch {
+    const adapter = await withTimeout(
+      navigator.gpu.requestAdapter({ powerPreference: "high-performance" }),
+      GPU_ADAPTER_TIMEOUT,
+      "WebGPU adapter request",
+    );
+    if (!adapter) return null;
+
+    device = await withTimeout(adapter.requestDevice(), GPU_DEVICE_TIMEOUT, "WebGPU device request");
+    const info = adapter.info || {};
+    const label = [info.vendor, info.architecture].filter(Boolean).join(" · ") || "GPU";
+
+    const model = new GPUModel(manifest, buffer, device);
+    await withTimeout(model.init(), GPU_INIT_TIMEOUT, "WebGPU pipeline setup");
+    await withTimeout(model.selfTest(), GPU_SELFTEST_TIMEOUT, "WebGPU self-test");
+    return { model, label };
+  } catch (err) {
+    device?.destroy?.();
+    console.warn("WebGPU unavailable, falling back to JS:", err);
     return null;
   }
-  if (!adapter) return null;
-
-  const device = await adapter.requestDevice();
-  const info = adapter.info || {};
-  const label = [info.vendor, info.architecture].filter(Boolean).join(" · ") || "GPU";
-
-  const model = new GPUModel(manifest, buffer, device);
-  try {
-    await model.init();
-  } catch (err) {
-    device.destroy?.();
-    throw err;
-  }
-  return { model, label };
 }
 
 const GELU_WGSL = /* wgsl */ `
@@ -263,6 +284,10 @@ export class GPUModel {
     this.cfg = manifest.config;
     this.device = device;
     this.bytes = buffer;
+    this.lost = null;
+    device.lost?.then?.((info) => {
+      this.lost = info;
+    });
 
     const { n_embd: C, n_head: H, n_layer: L, block_size: BS, vocab_size: V } = this.cfg;
     if (H <= 0 || C % H !== 0) throw new Error("bad model config");
@@ -288,6 +313,10 @@ export class GPUModel {
   async init() {
     const device = this.device;
     const { C, L, BS, V } = this;
+
+    const hasErrorScope =
+      typeof device.pushErrorScope === "function" && typeof device.popErrorScope === "function";
+    if (hasErrorScope) device.pushErrorScope("validation");
 
     this.weights = device.createBuffer({
       label: "weights",
@@ -484,6 +513,25 @@ export class GPUModel {
       { binding: 2, resource: { buffer: B.logits } },
       { binding: 3, resource: { buffer: this.uLogits } },
     ]);
+
+    if (hasErrorScope) {
+      const error = await device.popErrorScope();
+      if (error) throw new Error(`WebGPU validation failed: ${error.message}`);
+    }
+  }
+
+  // Runs one real forward pass so a GPU that initialises but cannot execute
+  // (invalid pipelines, lost device, broken driver) is rejected up front.
+  async selfTest() {
+    const logits = await this.step(Math.min(1, this.V - 1), { readLogits: true });
+    this.reset();
+    if (!logits || logits.length !== this.V) throw new Error("WebGPU self-test returned no logits");
+    let nonZero = 0;
+    for (let i = 0; i < logits.length; i++) {
+      if (!Number.isFinite(logits[i])) throw new Error("WebGPU self-test produced non-finite logits");
+      if (logits[i] !== 0) nonZero++;
+    }
+    if (nonZero === 0) throw new Error("WebGPU self-test produced empty logits");
   }
 
   // Runs one token through the whole network. Returns logits on the CPU only
@@ -492,6 +540,7 @@ export class GPUModel {
     const { C, H, V, D, BS } = this;
     const p = this.pos;
     if (p >= BS) throw new Error("context is full; reset the model");
+    if (this.lost) throw new Error(`WebGPU device lost: ${this.lost.message || this.lost.reason || "unknown"}`);
 
     const device = this.device;
     const B = this.buf;
@@ -536,9 +585,13 @@ export class GPUModel {
     this.pos = p + 1;
     if (!readLogits) return null;
 
-    await this.staging.mapAsync(GPUMapMode.READ);
-    const logits = new Float32Array(this.staging.getMappedRange().slice(0));
-    this.staging.unmap();
+    await withTimeout(this.staging.mapAsync(GPUMapMode.READ), GPU_READBACK_TIMEOUT, "WebGPU logits readback");
+    let logits;
+    try {
+      logits = new Float32Array(this.staging.getMappedRange().slice(0));
+    } finally {
+      this.staging.unmap();
+    }
     return logits;
   }
 

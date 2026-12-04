@@ -397,6 +397,8 @@ syncLabels();
 
 let backend = null;      // "python" | "webgpu" | "js"
 let session = null;
+let browserAssets = null;
+let gpuModel = null;
 let busy = false;
 let stopRequested = false;
 let abortCtrl = null;
@@ -507,6 +509,7 @@ async function loadBrowserModel() {
     metaEl.textContent = `${(loaded / 1048576).toFixed(1)} / ${(total ? Math.max(total, loaded) / 1048576 : 0).toFixed(1)} MiB`;
   });
   const { manifest, bpe, buffer } = assets;
+  browserAssets = { manifest, bpe, buffer };
 
   let gpu = null;
   try {
@@ -518,6 +521,7 @@ async function loadBrowserModel() {
 
   if (gpu) {
     backend = "webgpu";
+    gpuModel = gpu.model;
     session = new GPUChatSession(gpu.model, bpe);
     enginePill.classList.add("gpu");
     engineLabel.textContent = "webgpu";
@@ -525,6 +529,7 @@ async function loadBrowserModel() {
     metaEl.textContent = `${gpu.label.toLowerCase()} · ${manifest.params.toLocaleString()} params · ctx ${manifest.config.block_size}`;
   } else {
     backend = "js";
+    gpuModel = null;
     session = new ChatSession(new StanoGPT(manifest, buffer), bpe);
     enginePill.classList.add("live");
     engineLabel.textContent = "wasm-free js";
@@ -537,41 +542,73 @@ async function loadBrowserModel() {
   statusEl.textContent = `ready in ${secs}s${backend === "webgpu" ? " · webgpu" : " · javascript"}`;
 }
 
+// A GPU device can be lost or a driver reset after the initial self-test.
+// Rebuild the chat on the JS backend instead of leaving the page broken.
+function useJsBackend(reason) {
+  if (!browserAssets) return false;
+  const { manifest, bpe, buffer } = browserAssets;
+  gpuModel?.destroy?.();
+  gpuModel = null;
+  session = new ChatSession(new StanoGPT(manifest, buffer), bpe);
+  backend = "js";
+  enginePill.classList.remove("gpu");
+  enginePill.classList.add("live");
+  engineLabel.textContent = "wasm-free js";
+  backendLabel.textContent = "cpu fallback";
+  metaEl.textContent = `${manifest.params.toLocaleString()} params · ctx ${manifest.config.block_size}`;
+  statusEl.textContent = "webgpu failed · using javascript";
+  statusEl.title = String(reason || "");
+  return true;
+}
+
 async function replyJs(prompt, bubble) {
   const options = readSettings();
-  stopRequested = false;
-  const started = performance.now();
-  let tokens = 0;
-  let firstTokenAt = 0;
-  let pendingText = "";
-  let lastPaint = performance.now();
 
-  const paint = () => {
-    if (bubble.textContent !== pendingText) {
-      bubble.textContent = pendingText;
-      scrollLog();
+  const run = async () => {
+    stopRequested = false;
+    const started = performance.now();
+    let tokens = 0;
+    let firstTokenAt = 0;
+    let pendingText = "";
+    let lastPaint = performance.now();
+
+    const paint = () => {
+      if (bubble.textContent !== pendingText) {
+        bubble.textContent = pendingText;
+        scrollLog();
+      }
+      lastPaint = performance.now();
+    };
+
+    const hooks = {
+      stopped: () => stopRequested,
+      onToken: () => {
+        tokens++;
+        if (!firstTokenAt) firstTokenAt = performance.now();
+      },
+      onText: (text) => {
+        pendingText = text;
+      },
+      onStep: () => (performance.now() - lastPaint > 40 ? (paint(), nextTask()) : null),
+    };
+
+    await session.reply(prompt, options, hooks);
+    paint();
+
+    const elapsed = (performance.now() - (firstTokenAt || started)) / 1000;
+    if (tokens > 0 && elapsed > 0) {
+      speedEl.textContent = `${(tokens / elapsed).toFixed(1)} tok/s · ${backend === "webgpu" ? "gpu" : "cpu"}`;
     }
-    lastPaint = performance.now();
   };
 
-  const hooks = {
-    stopped: () => stopRequested,
-    onToken: () => {
-      tokens++;
-      if (!firstTokenAt) firstTokenAt = performance.now();
-    },
-    onText: (text) => {
-      pendingText = text;
-    },
-    onStep: () => (performance.now() - lastPaint > 40 ? (paint(), nextTask()) : null),
-  };
-
-  await session.reply(prompt, options, hooks);
-  paint();
-
-  const elapsed = (performance.now() - (firstTokenAt || started)) / 1000;
-  if (tokens > 0 && elapsed > 0) {
-    speedEl.textContent = `${(tokens / elapsed).toFixed(1)} tok/s · ${backend === "webgpu" ? "gpu" : "cpu"}`;
+  try {
+    await run();
+  } catch (err) {
+    if (backend !== "webgpu" || !useJsBackend(err)) throw err;
+    console.warn("WebGPU generation failed, retrying on the JS backend:", err);
+    bubble.textContent = "";
+    speedEl.textContent = "";
+    await run();
   }
   scrollLog();
 }
