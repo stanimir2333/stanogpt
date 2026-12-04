@@ -166,3 +166,25 @@ peter
 ## ❤️ About
 
 StanoGPT is a personal AI experiment created to explore how language models work.
+
+## 🌐 Web UI
+
+`index.html` is a static chat page. It never runs `chat.py` itself: on GitHub
+Pages, `python -m http.server` or `npm start` the model runs in the browser
+(`web/gpt.js` forward pass + `web/bpe.js` tokenizer over the exported weights).
+
+```bash
+python export_web.py     # regenerates web/model.bin, web/model.json, web/tokenizer.json
+python -m http.server 8000      # static, in-browser inference
+npm install && npm start        # same thing on http://localhost:3000
+python server.py                # http://127.0.0.1:8000 with the real model (GPU if present)
+```
+
+`server.py` serves the same page plus `POST /api/generate`, so replies come from
+`chat.py`'s checkpoint and the page switches to the Python backend automatically.
+
+### GitHub Pages
+
+Push the repo and set Settings → Pages → Source: *Deploy from a branch*,
+branch `main`, folder `/ (root)`. `web/model.bin` is plain (23.7 MB, not LFS)
+so Pages can serve it. `python export_web.py` must be re-run after retraining.

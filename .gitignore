@@ -8,3 +8,8 @@ tokenizer.json
 *.tmp
 input.original.txt
 input.txt
+
+# Web UI assets + browser copy of the tokenizer (served by GitHub Pages)
+!web/model.bin
+!web/model.json
+!web/tokenizer.json

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StanoGPT</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101319;
+    --panel: #171b24;
+    --line: #262c3a;
+    --text: #e6e9f0;
+    --muted: #8b93a7;
+    --accent: #7ee787;
+    --accent-dim: #2b6b36;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  main { width: 100%; max-width: 820px; padding: 22px 18px 30px; display: flex; flex-direction: column; min-height: 100vh; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  h1 span { color: var(--accent); }
+  .badge {
+    font: 12px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+    padding: 5px 8px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted);
+  }
+  .badge.js { border-color: var(--accent-dim); color: var(--accent); }
+  .hint { color: var(--muted); font-size: 12.5px; margin: 6px 0 14px; }
+  #log {
+    flex: 1;
+    min-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 2px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .msg { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg .who { display: block; font: 11px/1 ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 5px; }
+  .msg.user .body { color: #c8d1e1; }
+  .msg.bot .body { color: var(--text); }
+  .msg.bot .body:empty::after { content: "▍"; animation: blink 1s steps(2) infinite; }
+  .msg.err .body { color: #ff9b9b; }
+  @keyframes blink { 50% { opacity: 0; } }
+  form { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  textarea {
+    width: 100%; min-height: 68px; resize: vertical;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; font: inherit;
+  }
+  textarea:focus { outline: 2px solid var(--accent-dim); outline-offset: 1px; }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  button {
+    font: inherit; font-weight: 600;
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: #1f2430; color: var(--text);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #0b120c; }
+  button:disabled { opacity: .45; cursor: default; }
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; margin-top: 10px; }
+  .field { font-size: 12.5px; color: var(--muted); }
+  .field input { width: 100%; accent-color: var(--accent); }
+  .field b { color: var(--text); font-weight: 600; float: right; }
+  footer { margin-top: 14px; color: var(--muted); font: 12px/1.5 ui-monospace, Consolas, monospace; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  @media (max-width: 520px) { main { padding: 16px 12px 24px; } h1 { font-size: 18px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Stano<span>GPT</span></h1>
+    <span class="badge" id="backend">starting…</span>
+  </header>
+  <p class="hint">A ~5.9M-parameter model. Reply quality is limited to its training corpus.</p>
+
+  <div id="log" aria-live="polite"></div>
+
+  <form id="form">
+    <textarea id="prompt" placeholder="Say something… (Enter to send, Shift+Enter for newline)" autofocus></textarea>
+    <div class="actions">
+      <button class="primary" id="send" type="submit">Send</button>
+      <button id="stop" type="button" disabled>Stop</button>
+    </div>
+  </form>
+
+  <details>
+    <summary>Sampling settings</summary>
+    <div class="grid">
+      <label class="field">Temperature <b id="temperature-value">0.80</b>
+        <input type="range" id="temperature" min="0.1" max="2" step="0.05" value="0.8" />
+      </label>
+      <label class="field">Top-k <b id="topk-value">40</b>
+        <input type="range" id="topk" min="0" max="200" step="5" value="40" />
+      </label>
+      <label class="field">Max tokens <b id="tokens-value">300</b>
+        <input type="range" id="tokens" min="32" max="800" step="32" value="300" />
+      </label>
+      <label class="field">Repeat penalty <b id="repeat-value">1.05</b>
+        <input type="range" id="repeat" min="1" max="1.5" step="0.01" value="1.05" />
+      </label>
+    </div>
+  </details>
+
+  <footer>
+    <span id="status">loading…</span>
+    <span id="speed"></span>
+  </footer>
+</main>
+
+<script type="module">
+import { loadFromURL, ChatSession, StanoGPT } from "./web/gpt.js";
+import { BPE } from "./web/bpe.js";
+
+const $ = (id) => document.getElementById(id);
+const log = $("log");
+const form = $("form");
+const promptBox = $("prompt");
+const sendBtn = $("send");
+const stopBtn = $("stop");
+const backendBadge = $("backend");
+const statusEl = $("status");
+const speedEl = $("speed");
+
+const settings = {
+  temperature: $("temperature"),
+  topK: $("topk"),
+  maxTokens: $("tokens"),
+  repeatPenalty: $("repeat"),
+};
+const labels = {
+  temperature: $("temperature-value"),
+  topK: $("topk-value"),
+  maxTokens: $("tokens-value"),
+  repeatPenalty: $("repeat-value"),
+};
+function readSettings() {
+  return {
+    temperature: Number(settings.temperature.value),
+    topK: Number(settings.topK.value),
+    maxTokens: Number(settings.maxTokens.value),
+    repeatPenalty: Number(settings.repeatPenalty.value),
+  };
+}
+function syncLabels() {
+  const s = readSettings();
+  labels.temperature.textContent = s.temperature.toFixed(2);
+  labels.topK.textContent = String(s.topK);
+  labels.maxTokens.textContent = String(s.maxTokens);
+  labels.repeatPenalty.textContent = s.repeatPenalty.toFixed(2);
+}
+for (const input of Object.values(settings)) input.addEventListener("input", syncLabels);
+syncLabels();
+
+let backend = null;     // "python" | "js"
+let session = null;     // ChatSession for the JS backend
+let busy = false;
+let stopRequested = false;
+let abortCtrl = null;
+
+function addMessage(role, text) {
+  const wrap = document.createElement("div");
+  wrap.className = `msg ${role}`;
+  const who = document.createElement("span");
+  who.className = "who";
+  who.textContent = role === "user" ? "you" : role === "bot" ? "stanogpt" : "error";
+  const body = document.createElement("div");
+  body.className = "body";
+  body.textContent = text;
+  wrap.append(who, body);
+  log.append(wrap);
+  log.scrollTop = log.scrollHeight;
+  return body;
+}
+
+// Macrotask yield that is not clamped to 1s in a background tab (unlike setTimeout).
+function nextTask() {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close();
+      resolve();
+    };
+    channel.port2.postMessage(0);
+  });
+}
+
+function setBusy(value) {
+  busy = value;
+  sendBtn.disabled = value;
+  stopBtn.disabled = !value;
+  promptBox.disabled = false;
+}
+
+async function detectBackend() {
+  try {
+    const res = await fetch("api/health", { signal: AbortSignal.timeout(1200), cache: "no-store" });
+    if (!res.ok) return "js";
+    const info = await res.json();
+    if (info && info.backend === "python") {
+      statusEl.textContent = `python backend · ${info.checkpoint || "checkpoint"} · loads on first message`;
+      return "python";
+    }
+  } catch {
+    /* static hosting */
+  }
+  return "js";
+}
+
+async function loadJsModel() {
+  statusEl.textContent = "loading weights (23.7 MB)…";
+  const started = performance.now();
+  const { model, bpe, manifest } = await loadFromURL("web", (loaded, total) => {
+    if (total > 0) statusEl.textContent = `loading weights ${Math.round((loaded / total) * 100)}%`;
+  });
+  session = new ChatSession(model, bpe);
+  const secs = ((performance.now() - started) / 1000).toFixed(1);
+  statusEl.textContent = `${manifest.params.toLocaleString()} params · ctx ${manifest.config.block_size} · vocab ${manifest.config.vocab_size} · loaded in ${secs}s`;
+}
+
+async function replyJs(prompt, body) {
+  const options = readSettings();
+  stopRequested = false;
+  const started = performance.now();
+  let tokens = 0;
+  let firstTokenAt = 0;
+
+  let pendingText = "";
+  let lastPaint = performance.now();
+
+  const paint = () => {
+    if (body.textContent !== pendingText) {
+      body.textContent = pendingText;
+      log.scrollTop = log.scrollHeight;
+    }
+    lastPaint = performance.now();
+  };
+
+  const hooks = {
+    stopped: () => stopRequested,
+    onToken: () => {
+      tokens++;
+      if (!firstTokenAt) firstTokenAt = performance.now();
+    },
+    onText: (text) => {
+      pendingText = text;
+    },
+    // Paint + hand the main thread back about 25 times a second.
+    onStep: () => (performance.now() - lastPaint > 40 ? (paint(), nextTask()) : null),
+  };
+
+  await session.reply(prompt, options, hooks);
+  paint();
+
+  const elapsed = (performance.now() - firstTokenAt) / 1000;
+  if (tokens > 0 && elapsed > 0) {
+    speedEl.textContent = `${(tokens / elapsed).toFixed(1)} tok/s in browser`;
+  }
+  scrollLog();
+}
+
+async function replyPython(prompt, body) {
+  abortCtrl = new AbortController();
+  stopRequested = false;
+  const options = readSettings();
+  const started = performance.now();
+  let chars = 0;
+
+  const res = await fetch("api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prompt, ...options }),
+    signal: abortCtrl.signal,
+  });
+  if (!res.ok || !res.body) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const info = await res.json();
+      if (info && info.error) detail = info.error;
+    } catch { /* ignore */ }
+    throw new Error(detail);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let text = "";
+
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let nl;
+    while ((nl = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, nl).trim();
+      buffer = buffer.slice(nl + 1);
+      if (!line) continue;
+      let event;
+      try { event = JSON.parse(line); } catch { continue; }
+      if (event.error) throw new Error(event.error);
+      if (event.t) {
+        text += event.t;
+        chars += event.t.length;
+        body.textContent = text;
+        log.scrollTop = log.scrollHeight;
+      }
+    }
+  }
+
+  const secs = (performance.now() - started) / 1000;
+  if (chars > 0 && secs > 0) speedEl.textContent = `${(chars / secs).toFixed(0)} chars/s on server`;
+}
+
+function scrollLog() {
+  log.scrollTop = log.scrollHeight;
+  speedEl.title = speedEl.textContent;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (busy) return;
+  const prompt = promptBox.value.trim();
+  if (!prompt) return;
+
+  addMessage("user", prompt);
+  promptBox.value = "";
+  const body = addMessage("bot", "");
+  setBusy(true);
+  speedEl.textContent = "";
+
+  try {
+    if (backend === "python") await replyPython(prompt, body);
+    else await replyJs(prompt, body);
+  } catch (err) {
+    if (err.name === "AbortError" || stopRequested) {
+      if (!body.textContent) body.textContent = "[stopped]";
+    } else {
+      const errBody = addMessage("err", String(err.message || err));
+      errBody.closest(".msg").scrollIntoView({ block: "nearest" });
+    }
+  } finally {
+    setBusy(false);
+    abortCtrl = null;
+    scrollLog();
+  }
+});
+
+promptBox.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+stopBtn.addEventListener("click", () => {
+  stopRequested = true;
+  if (abortCtrl) abortCtrl.abort();
+  statusEl.textContent = "stopped";
+});
+
+(async () => {
+  try {
+    backend = await detectBackend();
+    if (backend === "js") {
+      backendBadge.classList.add("js");
+      backendBadge.textContent = "in-browser";
+      await loadJsModel();
+    } else {
+      backendBadge.textContent = "python";
+    }
+    promptBox.focus();
+  } catch (err) {
+    backendBadge.textContent = "unavailable";
+    statusEl.textContent = `could not load model: ${err.message || err}`;
+  }
+})();
+</script>
+</body>
+</html>

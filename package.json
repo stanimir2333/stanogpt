@@ -1,0 +1,14 @@
+{
+  "name": "stanogpt-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static web chat UI for the StanoGPT checkpoint",
+  "scripts": {
+    "start": "serve -l 3000 .",
+    "py": "python -m http.server 8000",
+    "backend": "python server.py"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}
