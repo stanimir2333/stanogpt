@@ -296,7 +296,8 @@ export class ChatSession {
   }
 }
 
-export async function loadFromURL(base = "web", onProgress) {
+// Fetches model.json, tokenizer.json and model.bin (shared with the WebGPU path).
+export async function loadAssets(base = "web", onProgress) {
   const [manifest, tok] = await Promise.all([
     fetch(`${base}/model.json`).then((r) => {
       if (!r.ok) throw new Error(`model.json: HTTP ${r.status}`);
@@ -330,5 +331,11 @@ export async function loadFromURL(base = "web", onProgress) {
     if (onProgress) onProgress(buffer.byteLength, buffer.byteLength);
   }
 
-  return { model: new StanoGPT(manifest, buffer), bpe: new BPE(tok), manifest };
+  const bpe = new BPE(tok);
+  return { manifest, bpe, buffer };
+}
+
+export async function loadFromURL(base = "web", onProgress) {
+  const { manifest, bpe, buffer } = await loadAssets(base, onProgress);
+  return { model: new StanoGPT(manifest, buffer), bpe, manifest };
 }
