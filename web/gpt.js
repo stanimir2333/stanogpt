@@ -2,7 +2,20 @@
 // Mirrors model.py: pre-LN transformer, tied embeddings, GELU, KV-cached
 // causal attention, temperature / top-k / repetition-penalty sampling.
 
-import { BPE } from "./bpe.js";
+// Imported dynamically so a stale/corrupt cached response can be retried with
+// a fresh URL instead of breaking the whole app.
+let BPE = null;
+
+async function loadBPE() {
+  if (BPE) return BPE;
+  try {
+    ({ BPE } = await import("./bpe.js"));
+  } catch (err) {
+    console.warn("bpe.js failed to load, retrying with a fresh URL:", err);
+    ({ BPE } = await import(`./bpe.js?retry=${Date.now()}`));
+  }
+  return BPE;
+}
 
 const SQRT1_2 = Math.SQRT1_2;
 
@@ -361,7 +374,8 @@ export async function loadAssets(base = "web", onProgress) {
     throw new Error(`model.bin is ${buffer.byteLength} bytes (not a multiple of 4) - re-run python export_web.py`);
   }
 
-  const bpe = new BPE(tok);
+  const Bpe = await loadBPE();
+  const bpe = new Bpe(tok);
   return { manifest, bpe, buffer };
 }
 

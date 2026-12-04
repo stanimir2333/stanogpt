@@ -346,8 +346,43 @@
 </main>
 
 <script type="module">
-import { loadAssets, ChatSession, StanoGPT } from "./web/gpt.js";
-import { createWebGPUModel, GPUChatSession } from "./web/webgpu.js";
+// Firefox can cache a broken module response or fail a transfer mid-stream
+// (NS_ERROR_NET_PARTIAL_TRANSFER). A static import leaves the whole page dead
+// with only "Loading failed for the module"; import dynamically so a failed
+// request can be retried with a fresh URL.
+const MODULE_VERSION = "2026-12-04";
+
+async function importModule(path, attempts = 3) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const url = attempt === 0
+      ? `${path}?v=${MODULE_VERSION}`
+      : `${path}?v=${MODULE_VERSION}&retry=${Date.now()}`;
+    try {
+      return await import(url);
+    } catch (err) {
+      lastError = err;
+      console.warn(`could not load ${path} (attempt ${attempt + 1}/${attempts}):`, err);
+      await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+}
+
+let loadAssets, ChatSession, StanoGPT, createWebGPUModel, GPUChatSession;
+try {
+  const [gpt, webgpu] = await Promise.all([
+    importModule("./web/gpt.js"),
+    importModule("./web/webgpu.js"),
+  ]);
+  ({ loadAssets, ChatSession, StanoGPT } = gpt);
+  ({ createWebGPUModel, GPUChatSession } = webgpu);
+} catch (err) {
+  console.error("StanoGPT failed to load its modules:", err);
+  document.getElementById("status").textContent = "could not load app modules — hard refresh the page";
+  document.getElementById("engine-label").textContent = "load failed";
+  throw err;
+}
 
 const $ = (id) => document.getElementById(id);
 const log = $("log");
